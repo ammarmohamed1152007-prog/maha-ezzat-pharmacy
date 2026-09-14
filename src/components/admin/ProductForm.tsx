@@ -1,0 +1,303 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import toast from "react-hot-toast";
+import { UploadCloud, ImageOff } from "lucide-react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { createClient } from "@/lib/supabase/client";
+import type { Category, Product } from "@/lib/types";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+interface Props {
+  initial?: Product;
+}
+
+export default function ProductForm({ initial }: Props) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [nameAr, setNameAr] = useState(initial?.name_ar ?? "");
+  const [nameEn, setNameEn] = useState(initial?.name_en ?? "");
+  const [descAr, setDescAr] = useState(initial?.description_ar ?? "");
+  const [descEn, setDescEn] = useState(initial?.description_en ?? "");
+  const [price, setPrice] = useState(initial?.price?.toString() ?? "");
+  const [categoryId, setCategoryId] = useState(initial?.category_id ?? "");
+  const [manufacturer, setManufacturer] = useState(initial?.manufacturer ?? "");
+  const [activeIngredient, setActiveIngredient] = useState(initial?.active_ingredient ?? "");
+  const [isAvailable, setIsAvailable] = useState(initial?.is_available ?? true);
+
+  const [imagePreview, setImagePreview] = useState<string | null>(initial?.image_url ?? null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    supabase
+      .from("categories")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => setCategories(data ?? []));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error(t("admin.fileTypeInvalid"));
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      toast.error(t("admin.fileTooLarge"));
+      return;
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (!nameAr.trim() || !nameEn.trim()) e.name = t("checkout.requiredField");
+    if (!price || Number(price) < 0 || Number.isNaN(Number(price))) e.price = t("admin.priceMin");
+    if (!categoryId) e.category = t("admin.categoryRequired");
+    if (!initial && !imageFile) e.image = t("admin.imageRequired");
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const uploadImage = async (): Promise<string | null> => {
+    if (!imageFile) return initial?.image_url ?? null;
+    setUploading(true);
+    const ext = imageFile.name.split(".").pop();
+    const path = `products/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, imageFile, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+    setUploading(false);
+    if (error) {
+      toast.error(t("common.error"));
+      return null;
+    }
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    return data.publicUrl;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSaving(true);
+
+    const imageUrl = await uploadImage();
+    if (imageFile && !imageUrl) {
+      setSaving(false);
+      return;
+    }
+
+    const payload = {
+      name_ar: nameAr.trim(),
+      name_en: nameEn.trim(),
+      description_ar: descAr.trim() || null,
+      description_en: descEn.trim() || null,
+      price: Number(price),
+      category_id: categoryId,
+      manufacturer: manufacturer.trim() || null,
+      active_ingredient: activeIngredient.trim() || null,
+      is_available: isAvailable,
+      image_url: imageUrl,
+    };
+
+    const { error } = initial
+      ? await supabase.from("products").update(payload).eq("id", initial.id)
+      : await supabase.from("products").insert({ ...payload, is_visible: true });
+
+    setSaving(false);
+
+    if (error) {
+      toast.error(t("common.error"));
+      return;
+    }
+
+    toast.success(t("admin.productSaved"));
+    router.push("/admin/products");
+    router.refresh();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6 rounded-card border border-teal-100 bg-white p-6">
+      {/* Image */}
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-ink-700">
+          {t("admin.chooseImage")} <span className="text-maroon-700">*</span>
+        </label>
+        <div className="flex items-center gap-4">
+          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-card bg-teal-50">
+            {imagePreview ? (
+              <Image src={imagePreview} alt="preview" fill className="object-cover" />
+            ) : (
+              <div className="flex h-full items-center justify-center text-teal-200">
+                <ImageOff className="h-8 w-8" />
+              </div>
+            )}
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-teal-200 px-4 py-2.5 text-sm font-bold text-teal-900 hover:bg-teal-50">
+            <UploadCloud className="h-4 w-4" />
+            {imagePreview ? t("admin.changeImage") : t("admin.chooseImage")}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => handleFile(e.target.files?.[0])}
+            />
+          </label>
+        </div>
+        {errors.image && <p className="mt-1 text-xs text-maroon-700">{errors.image}</p>}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("admin.productName_ar")} <span className="text-maroon-700">*</span>
+          </label>
+          <input
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+            dir="rtl"
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("admin.productName_en")} <span className="text-maroon-700">*</span>
+          </label>
+          <input
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+            dir="ltr"
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+      </div>
+      {errors.name && <p className="-mt-3 text-xs text-maroon-700">{errors.name}</p>}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.description_ar")}</label>
+          <textarea
+            value={descAr}
+            onChange={(e) => setDescAr(e.target.value)}
+            dir="rtl"
+            rows={3}
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.description_en")}</label>
+          <textarea
+            value={descEn}
+            onChange={(e) => setDescEn(e.target.value)}
+            dir="ltr"
+            rows={3}
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("product.price")} ({t("common.egp")}) <span className="text-maroon-700">*</span>
+          </label>
+          <input
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            type="number"
+            min={0}
+            step="0.01"
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+          {errors.price && <p className="mt-1 text-xs text-maroon-700">{errors.price}</p>}
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("product.category")} <span className="text-maroon-700">*</span>
+          </label>
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="w-full rounded-lg border border-teal-100 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          >
+            <option value="">—</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name_ar} / {c.name_en}
+              </option>
+            ))}
+          </select>
+          {errors.category && <p className="mt-1 text-xs text-maroon-700">{errors.category}</p>}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("product.manufacturer")} <span className="text-ink-300">({t("admin.optionalMark")})</span>
+          </label>
+          <input
+            value={manufacturer}
+            onChange={(e) => setManufacturer(e.target.value)}
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">
+            {t("product.activeIngredient")} <span className="text-ink-300">({t("admin.optionalMark")})</span>
+          </label>
+          <input
+            value={activeIngredient}
+            onChange={(e) => setActiveIngredient(e.target.value)}
+            className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-ink-700">{t("admin.status")}</label>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setIsAvailable(true)}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${
+              isAvailable ? "bg-green-600 text-white" : "border border-teal-200 text-ink-700"
+            }`}
+          >
+            {t("product.available")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAvailable(false)}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${
+              !isAvailable ? "bg-maroon-700 text-white" : "border border-teal-200 text-ink-700"
+            }`}
+          >
+            {t("product.outOfStock")}
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        disabled={saving || uploading}
+        className="w-full rounded-full bg-teal-900 py-3 text-sm font-bold text-white transition hover:bg-teal-800 disabled:opacity-60 sm:w-auto sm:px-10"
+      >
+        {uploading ? t("admin.uploading") : saving ? t("common.loading") : initial ? t("admin.saveChanges") : t("admin.publish")}
+      </button>
+    </form>
+  );
+}

@@ -1,0 +1,133 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ArrowRight, ArrowLeft, ShieldCheck, Truck, Wallet } from "lucide-react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useSettings } from "@/lib/SettingsProvider";
+import { fetchCategories, fetchVisibleProducts } from "@/lib/data";
+import type { Category, Product } from "@/lib/types";
+import ProductCard from "@/components/ProductCard";
+import ProductGridSkeleton from "@/components/ProductGridSkeleton";
+
+export default function HomePage() {
+  const { t, field, dir } = useI18n();
+  const settings = useSettings();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
+
+  useEffect(() => {
+    Promise.all([fetchCategories(), fetchVisibleProducts()])
+      .then(([cats, prods]) => {
+        setCategories(cats);
+        setProducts(prods.slice(0, 8));
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-teal-50 to-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
+          <div className="order-2 text-center md:order-1 md:text-start">
+            <p className="mb-2 text-sm font-bold text-teal-700">{t("hero.welcome")}</p>
+            <h1 className="font-display text-3xl font-extrabold leading-tight text-teal-950 sm:text-4xl md:text-5xl">
+              {field(settings, "pharmacy_name")}
+            </h1>
+            <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-ink-500 md:mx-0">
+              {t("hero.tagline")}
+            </p>
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row md:justify-start justify-center">
+              <Link
+                href="/shop"
+                className="flex items-center gap-2 rounded-full bg-teal-900 px-7 py-3 text-sm font-bold text-white shadow-card transition hover:bg-teal-800"
+              >
+                {t("hero.cta")}
+                <Arrow className="h-4 w-4" />
+              </Link>
+              <a
+                href="#categories"
+                className="rounded-full border border-teal-800 px-7 py-3 text-sm font-bold text-teal-900 transition hover:bg-teal-50"
+              >
+                {t("hero.browseCategories")}
+              </a>
+            </div>
+          </div>
+          <div className="order-1 flex justify-center md:order-2">
+            <div className="relative flex h-56 w-56 items-center justify-center rounded-full bg-white shadow-card sm:h-72 sm:w-72">
+              <Image
+                src="/logo.jpeg"
+                alt={field(settings, "pharmacy_name")}
+                width={280}
+                height={280}
+                className="h-[85%] w-[85%] rounded-full object-cover"
+                priority
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why order from us */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {[
+            { Icon: ShieldCheck, title: t("home.why1Title"), body: t("home.why1Body") },
+            { Icon: Truck, title: t("home.why2Title"), body: t("home.why2Body") },
+            { Icon: Wallet, title: t("home.why3Title"), body: t("home.why3Body") },
+          ].map(({ Icon, title, body }) => (
+            <div key={title} className="rounded-card border border-teal-100 bg-white p-5 shadow-card">
+              <Icon className="h-6 w-6 text-teal-800" />
+              <h3 className="mt-3 font-display text-sm font-bold text-ink-900">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-500">{body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section id="categories" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <h2 className="mb-5 font-display text-xl font-bold text-ink-900">
+          {t("home.shopByCategory")}
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/shop?category=${cat.id}`}
+              className="flex items-center justify-center rounded-card border border-teal-100 bg-teal-50/50 px-3 py-5 text-center text-xs font-bold text-teal-900 transition hover:border-teal-700 hover:bg-teal-50"
+            >
+              {field(cat, "name")}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured products */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold text-ink-900">
+            {t("home.featuredProducts")}
+          </h2>
+          <Link href="/shop" className="text-sm font-bold text-teal-800 hover:underline">
+            {t("home.viewAll")}
+          </Link>
+        </div>
+        {loading ? (
+          <ProductGridSkeleton />
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
