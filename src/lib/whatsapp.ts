@@ -6,7 +6,6 @@ interface BuildMessageArgs {
   pharmacyName: string;
   customerName: string;
   customerPhone: string;
-  customerAddress: string;
   notes: string;
   items: CartItem[];
   total: number;
@@ -17,7 +16,6 @@ export function buildWhatsAppMessage({
   pharmacyName,
   customerName,
   customerPhone,
-  customerAddress,
   notes,
   items,
   total,
@@ -36,9 +34,6 @@ export function buildWhatsAppMessage({
   lines.push("");
   lines.push(isAr ? "رقم الهاتف:" : "Phone number:");
   lines.push(customerPhone);
-  lines.push("");
-  lines.push(isAr ? "العنوان:" : "Address:");
-  lines.push(customerAddress);
   lines.push("");
   lines.push(isAr ? "المنتجات:" : "Products:");
   lines.push("");
