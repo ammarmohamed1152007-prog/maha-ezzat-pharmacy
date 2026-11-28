@@ -195,7 +195,8 @@
     "stripsPerBox": "Strips per box",
     "stripPriceHint": "Enter the price for one strip. The regular price field is the full box price.",
     "stripPriceRequired": "Enter a strip price when strip sales are enabled.",
-    "stripsPerBoxRequired": "Enter the number of strips in the box."
+    "stripsPerBoxRequired": "Enter the number of strips in the box.",
+    "stripPriceMissing": "Strip price missing"
   },
   "prescription": {
     "navLabel": "Upload Prescription",
