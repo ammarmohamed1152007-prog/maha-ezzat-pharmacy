@@ -48,13 +48,15 @@ export default function ProductCard({ product }: { product: Product }) {
         <Link href={`/product/${product.id}`} className="line-clamp-2 text-sm font-bold text-ink-900 hover:text-teal-800">
           {field(product, "name")}
         </Link>
+        <span className="text-[11px] font-semibold text-ink-500">{t(`product.form_${product.dosage_form || "tablet"}`)}</span>
         {(product.description_ar || product.description_en) && (
           <p className="line-clamp-2 text-xs text-ink-500">{field(product, "description")}</p>
         )}
 
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="font-display text-base font-extrabold text-teal-900">
-            {product.price} <span className="text-xs font-semibold">{t("common.egp")}</span>
+            {t("product.fullBox")}: {product.price} <span className="text-xs font-semibold">{t("common.egp")}</span>
+            {product.can_sell_by_strip && <span className="block text-xs font-semibold text-ink-500">{t("product.strip")}: {product.strip_price ?? "—"} {t("common.egp")}</span>}
           </span>
         </div>
 
