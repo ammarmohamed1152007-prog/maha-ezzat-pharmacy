@@ -1,5 +1,6 @@
 export type Locale = "ar" | "en";
 export type PurchaseUnit = "box" | "strip";
+export type DosageForm = "cream" | "tablet" | "suppository" | "effervescent";
 
 export interface Category {
   id: string;
@@ -15,7 +16,10 @@ export interface Product {
   name_en: string;
   description_ar: string | null;
   description_en: string | null;
-  price: number;
+  price: number; // full box price
+  strip_price: number | null;
+  strips_per_box: number;
+  dosage_form: DosageForm;
   category_id: string | null;
   image_url: string | null;
   manufacturer: string | null;
