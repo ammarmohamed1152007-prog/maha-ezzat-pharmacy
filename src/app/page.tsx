@@ -3,11 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowLeft, ShieldCheck, Store, Wallet, FileText } from "lucide-react";
+import { ArrowRight, ArrowLeft, ShieldCheck, Store, Wallet, FileText, Sparkles, Tag } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useSettings } from "@/lib/SettingsProvider";
-import { fetchCategories, fetchVisibleProducts } from "@/lib/data";
-import type { Category, Product } from "@/lib/types";
+import { fetchCategories, fetchVisibleProducts, fetchActiveOffers } from "@/lib/data";
+import type { Category, Product, Offer } from "@/lib/types";
 import ProductCard from "@/components/ProductCard";
 import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 
@@ -15,7 +15,7 @@ export default function HomePage() {
   const { t, field, dir } = useI18n();
   const settings = useSettings();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);\n  const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -77,6 +77,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Active offers */}
+      {offers.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6" aria-label={t("offers.sectionTitle")}>
+          <div className="mb-5 flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><Sparkles className="h-5 w-5" /></span>
+            <div><h2 className="font-display text-xl font-extrabold text-ink-900">{t("offers.sectionTitle")}</h2><p className="text-xs text-ink-500">{t("offers.sectionSubtitle")}</p></div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {offers.map((offer) => {
+              const title = dir === "rtl" ? offer.title_ar : (offer.title_en || offer.title_ar);
+              const description = dir === "rtl" ? offer.description_ar : (offer.description_en || offer.description_ar);
+              const badge = dir === "rtl" ? offer.badge_ar : (offer.badge_en || offer.badge_ar);
+              return <Link key={offer.id} href={offer.link_url || "/shop"} className="group relative isolate flex min-h-52 overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-rose-50 shadow-card transition hover:-translate-y-1 hover:shadow-lg">
+                {offer.image_url && <img src={offer.image_url} alt="" className="absolute inset-y-0 end-0 h-full w-2/5 object-cover opacity-90 transition duration-500 group-hover:scale-105" />}
+                <div className={`relative z-10 flex w-full flex-col items-start justify-center gap-3 p-6 ${offer.image_url ? "max-w-[68%]" : ""}`}>
+                  {badge && <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-white shadow-sm"><Tag className="h-3 w-3" />{badge}</span>}
+                  <h3 className="font-display text-xl font-extrabold leading-snug text-teal-950 sm:text-2xl">{title}</h3>
+                  {description && <p className="max-w-md text-sm leading-6 text-ink-600">{description}</p>}
+                  <span className="mt-1 inline-flex items-center gap-2 rounded-full bg-teal-900 px-5 py-2.5 text-xs font-bold text-white transition group-hover:bg-teal-800">{t("offers.explore")}<Arrow className="h-3.5 w-3.5" /></span>
+                </div>
+              </Link>;
+            })}
+          </div>
+        </section>
+      )}
       {/* Prescription upload banner */}
       <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <Link
