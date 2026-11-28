@@ -26,6 +26,9 @@ export default function ProductForm({ initial }: Props) {
   const [descAr, setDescAr] = useState(initial?.description_ar ?? "");
   const [descEn, setDescEn] = useState(initial?.description_en ?? "");
   const [price, setPrice] = useState(initial?.price?.toString() ?? "");
+  const [stripPrice, setStripPrice] = useState(initial?.strip_price?.toString() ?? "");
+  const [stripsPerBox, setStripsPerBox] = useState(initial?.strips_per_box?.toString() ?? "1");
+  const [dosageForm, setDosageForm] = useState(initial?.dosage_form ?? "tablet");
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? "");
   const [manufacturer, setManufacturer] = useState(initial?.manufacturer ?? "");
   const [activeIngredient, setActiveIngredient] = useState(initial?.active_ingredient ?? "");
@@ -66,6 +69,8 @@ export default function ProductForm({ initial }: Props) {
     const e: Record<string, string> = {};
     if (!nameAr.trim() || !nameEn.trim()) e.name = t("checkout.requiredField");
     if (!price || Number(price) < 0 || Number.isNaN(Number(price))) e.price = t("admin.priceMin");
+    if (canSellByStrip && (!stripPrice || Number(stripPrice) <= 0 || Number.isNaN(Number(stripPrice)))) e.stripPrice = t("admin.stripPriceRequired");
+    if (canSellByStrip && (!stripsPerBox || !Number.isInteger(Number(stripsPerBox)) || Number(stripsPerBox) < 1)) e.stripsPerBox = t("admin.stripsPerBoxRequired");
     if (!categoryId) e.category = t("admin.categoryRequired");
     if (!initial && !imageFile) e.image = t("admin.imageRequired");
     setErrors(e);
@@ -108,6 +113,9 @@ export default function ProductForm({ initial }: Props) {
       description_ar: descAr.trim() || null,
       description_en: descEn.trim() || null,
       price: Number(price),
+      strip_price: canSellByStrip ? Number(stripPrice) : (stripPrice ? Number(stripPrice) : null),
+      strips_per_box: Math.max(1, Number(stripsPerBox) || 1),
+      dosage_form: dosageForm,
       category_id: categoryId,
       manufacturer: manufacturer.trim() || null,
       active_ingredient: activeIngredient.trim() || null,
@@ -246,6 +254,29 @@ export default function ProductForm({ initial }: Props) {
           </select>
           {errors.category && <p className="mt-1 text-xs text-maroon-700">{errors.category}</p>}
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.dosageForm")}</label>
+          <select value={dosageForm} onChange={(e) => setDosageForm(e.target.value as typeof dosageForm)} className="w-full rounded-lg border border-teal-100 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-700">
+            <option value="cream">{t("product.form_cream")}</option>
+            <option value="tablet">{t("product.form_tablet")}</option>
+            <option value="suppository">{t("product.form_suppository")}</option>
+            <option value="effervescent">{t("product.form_effervescent")}</option>
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.stripsPerBox")}</label>
+          <input value={stripsPerBox} onChange={(e) => setStripsPerBox(e.target.value)} type="number" min="1" step="1" className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700" />
+          {errors.stripsPerBox && <p className="mt-1 text-xs text-maroon-700">{errors.stripsPerBox}</p>}
+        </div>
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.stripPrice")} ({t("common.egp")})</label>
+        <input value={stripPrice} onChange={(e) => setStripPrice(e.target.value)} type="number" min="0" step="0.01" className="w-full rounded-lg border border-teal-100 px-3.5 py-2.5 text-sm outline-none focus:border-teal-700" />
+        {errors.stripPrice && <p className="mt-1 text-xs text-maroon-700">{errors.stripPrice}</p>}
+        <p className="mt-1 text-xs text-ink-500">{t("admin.stripPriceHint")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
