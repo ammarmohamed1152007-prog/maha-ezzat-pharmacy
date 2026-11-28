@@ -73,3 +73,10 @@ export interface OrderItemInput {
   line_total: number;
   purchase_unit: PurchaseUnit;
 }
+
+export interface Offer {
+  id: string; title_ar: string; title_en: string; description_ar: string | null; description_en: string | null;
+  badge_ar: string | null; badge_en: string | null; image_url: string | null; link_url: string;
+  is_active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number;
+  created_at: string; updated_at: string;
+}
