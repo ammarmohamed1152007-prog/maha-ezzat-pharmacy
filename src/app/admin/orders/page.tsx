@@ -12,7 +12,6 @@ interface OrderRow {
   id: string;
   customer_name: string;
   customer_phone: string;
-  customer_address: string;
   notes: string | null;
   total: number;
   status: OrderStatus;
@@ -94,9 +93,6 @@ export default function AdminOrdersPage() {
 
               {expanded === o.id && (
                 <div className="mt-4 space-y-3 border-t border-teal-100 pt-4">
-                  <p className="text-sm text-ink-700">
-                    <strong>{t("checkout.address")}:</strong> {o.customer_address}
-                  </p>
                   {o.notes && (
                     <p className="text-sm text-ink-700">
                       <strong>{t("checkout.notes")}:</strong> {o.notes}
