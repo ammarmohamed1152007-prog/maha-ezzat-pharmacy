@@ -260,10 +260,44 @@ export default function ProductForm({ initial }: Props) {
         <div>
           <label className="mb-1 block text-sm font-semibold text-ink-700">{t("admin.dosageForm")}</label>
           <select value={dosageForm} onChange={(e) => setDosageForm(e.target.value as typeof dosageForm)} className="w-full rounded-lg border border-teal-100 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal-700">
-            <option value="cream">{t("product.form_cream")}</option>
             <option value="tablet">{t("product.form_tablet")}</option>
+            <option value="capsule">{t("product.form_capsule")}</option>
             <option value="suppository">{t("product.form_suppository")}</option>
             <option value="effervescent">{t("product.form_effervescent")}</option>
+            <option value="syrup">{t("product.form_syrup")}</option>
+            <option value="suspension">{t("product.form_suspension")}</option>
+            <option value="drops">{t("product.form_drops")}</option>
+            <option value="eye_drops">{t("product.form_eye_drops")}</option>
+            <option value="ear_drops">{t("product.form_ear_drops")}</option>
+            <option value="nasal_drops">{t("product.form_nasal_drops")}</option>
+            <option value="spray">{t("product.form_spray")}</option>
+            <option value="inhaler">{t("product.form_inhaler")}</option>
+            <option value="injection">{t("product.form_injection")}</option>
+            <option value="ampoule">{t("product.form_ampoule")}</option>
+            <option value="vial">{t("product.form_vial")}</option>
+            <option value="cream">{t("product.form_cream")}</option>
+            <option value="ointment">{t("product.form_ointment")}</option>
+            <option value="gel">{t("product.form_gel")}</option>
+            <option value="lotion">{t("product.form_lotion")}</option>
+            <option value="shampoo">{t("product.form_shampoo")}</option>
+            <option value="conditioner">{t("product.form_conditioner")}</option>
+            <option value="soap">{t("product.form_soap")}</option>
+            <option value="cleanser">{t("product.form_cleanser")}</option>
+            <option value="sunscreen">{t("product.form_sunscreen")}</option>
+            <option value="powder">{t("product.form_powder")}</option>
+            <option value="sachet">{t("product.form_sachet")}</option>
+            <option value="granules">{t("product.form_granules")}</option>
+            <option value="solution">{t("product.form_solution")}</option>
+            <option value="mouthwash">{t("product.form_mouthwash")}</option>
+            <option value="toothpaste">{t("product.form_toothpaste")}</option>
+            <option value="deodorant">{t("product.form_deodorant")}</option>
+            <option value="perfume">{t("product.form_perfume")}</option>
+            <option value="body_splash">{t("product.form_body_splash")}</option>
+            <option value="patch">{t("product.form_patch")}</option>
+            <option value="enema">{t("product.form_enema")}</option>
+            <option value="medical_device">{t("product.form_medical_device")}</option>
+            <option value="bandage">{t("product.form_bandage")}</option>
+            <option value="other">{t("product.form_other")}</option>
           </select>
         </div>
         <div>
