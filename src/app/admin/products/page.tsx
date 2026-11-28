@@ -127,7 +127,9 @@ export default function AdminProductsPage() {
                     {p.categories ? field(p.categories, "name") : "—"}
                   </td>
                   <td className="px-4 py-3 font-semibold text-ink-900">
-                    {p.price} {t("common.egp")}
+                    <div>{t("product.fullBox")}: {p.price} {t("common.egp")}</div>
+                    {p.can_sell_by_strip && <div className="text-xs text-ink-500">{t("product.strip")}: {p.strip_price ?? "—"} {t("common.egp")} · {p.strips_per_box} {t("product.stripsPerBox")}</div>}
+                    <div className="text-xs text-ink-500">{t(`product.form_${p.dosage_form || "tablet"}`)}</div>
                   </td>
                   <td className="px-4 py-3">
                     <span
