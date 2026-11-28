@@ -82,7 +82,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           id: product.id,
           name_ar: product.name_ar,
           name_en: product.name_en,
-          price: product.price,
+          price: purchaseUnit === "strip" ? Number(product.strip_price ?? 0) : product.price,
           image_url: product.image_url,
           quantity,
           purchase_unit: purchaseUnit,
