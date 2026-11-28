@@ -44,7 +44,12 @@
     "relatedProducts": "قد يعجبك أيضاً",
     "purchaseType": "طريقة الشراء",
     "fullBox": "علبة كاملة",
-    "strip": "شريط"
+    "strip": "شريط",
+    "form_cream": "كريم",
+    "form_tablet": "برشام",
+    "form_suppository": "لبوس",
+    "form_effervescent": "فوار",
+    "stripsPerBox": "شريط/علبة"
   },
   "shop": {
     "title": "المتجر",
@@ -80,7 +85,7 @@
     "customerInfo": "بياناتك",
     "fullName": "الاسم الكامل",
     "phone": "رقم الهاتف",
-    "address": "عنوان التوصيل",
+    "address": "عنوان الصيدلية",
     "notes": "ملاحظات الطلب (اختياري)",
     "notesPlaceholder": "أي تعليمات خاصة بطلبك",
     "orderSummary": "ملخص الطلب",
@@ -184,7 +189,13 @@
     "canSellByStripHint": "عند التفعيل، يمكن للعميل الاختيار بين علبة كاملة أو شريط واحد عند طلب هذا المنتج.",
     "stripSaleColumn": "البيع بالشريط",
     "stripAvailable": "متاح البيع بالشريط",
-    "boxOnly": "علبة فقط"
+    "boxOnly": "علبة فقط",
+    "dosageForm": "نوع المستحضر",
+    "stripPrice": "سعر الشريط",
+    "stripsPerBox": "عدد الشرائط في العلبة",
+    "stripPriceHint": "اكتب سعر الشريط الواحد. سعر العلبة يتم إدخاله في خانة السعر الأساسية.",
+    "stripPriceRequired": "أدخل سعر الشريط عند تفعيل البيع بالشريط.",
+    "stripsPerBoxRequired": "أدخل عدد الشرائط داخل العلبة."
   },
   "prescription": {
     "navLabel": "رفع الروشتة",
