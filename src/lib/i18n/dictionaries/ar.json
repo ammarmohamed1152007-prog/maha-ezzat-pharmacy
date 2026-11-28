@@ -230,7 +230,31 @@
     "stripPriceHint": "اكتب سعر الشريط الواحد. سعر العلبة يتم إدخاله في خانة السعر الأساسية.",
     "stripPriceRequired": "أدخل سعر الشريط عند تفعيل البيع بالشريط.",
     "stripsPerBoxRequired": "أدخل عدد الشرائط داخل العلبة.",
-    "stripPriceMissing": "سعر الشريط غير محدد"
+    "stripPriceMissing": "سعر الشريط غير محدد",
+    "offers": "العروض",
+    "offerManagement": "إدارة العروض",
+    "addOffer": "إضافة عرض جديد",
+    "editOffer": "تعديل العرض",
+    "offerTitleAr": "عنوان العرض بالعربي",
+    "offerTitleEn": "عنوان العرض بالإنجليزي",
+    "offerDescriptionAr": "وصف العرض بالعربي",
+    "offerDescriptionEn": "وصف العرض بالإنجليزي",
+    "offerBadgeAr": "شارة العرض بالعربي (مثال: خصم خاص)",
+    "offerBadgeEn": "شارة العرض بالإنجليزي",
+    "offerImage": "رابط صورة العرض (اختياري)",
+    "offerLink": "الرابط عند الضغط على العرض",
+    "offerStarts": "يبدأ العرض (اختياري)",
+    "offerEnds": "ينتهي العرض (اختياري)",
+    "offerSort": "ترتيب العرض",
+    "offerActive": "إظهار العرض على الموقع",
+    "offerSave": "حفظ العرض",
+    "offerDelete": "حذف العرض",
+    "offerEmpty": "لا توجد عروض بعد. أضف أول عرض ليظهر هنا.",
+    "offerSaved": "تم حفظ العرض بنجاح.",
+    "offerDeleted": "تم حذف العرض.",
+    "offerConfirmDelete": "هل تريد حذف هذا العرض؟",
+    "offerPreview": "معاينة العرض",
+    "offerLinkHint": "استخدم /shop لرابط المتجر أو ضع رابط صفحة المنتج."
   },
   "prescription": {
     "navLabel": "رفع الروشتة",
@@ -266,5 +290,10 @@
     "yes": "نعم",
     "no": "لا",
     "language": "اللغة"
+  },
+  "offers": {
+    "sectionTitle": "عروض صيدلية دكتورة مها عزت",
+    "sectionSubtitle": "اكتشف أحدث العروض والفرص المميزة",
+    "explore": "اكتشف العرض"
   }
-}
+}\n
