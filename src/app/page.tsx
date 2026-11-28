@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowLeft, ShieldCheck, Truck, Wallet, FileText } from "lucide-react";
+import { ArrowRight, ArrowLeft, ShieldCheck, Store, Wallet, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useSettings } from "@/lib/SettingsProvider";
 import { fetchCategories, fetchVisibleProducts } from "@/lib/data";
@@ -99,7 +99,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {[
             { Icon: ShieldCheck, title: t("home.why1Title"), body: t("home.why1Body") },
-            { Icon: Truck, title: t("home.why2Title"), body: t("home.why2Body") },
+            { Icon: Store, title: t("home.why2Title"), body: t("home.why2Body") },
             { Icon: Wallet, title: t("home.why3Title"), body: t("home.why3Body") },
           ].map(({ Icon, title, body }) => (
             <div key={title} className="rounded-card border border-teal-100 bg-white p-5 shadow-card">
