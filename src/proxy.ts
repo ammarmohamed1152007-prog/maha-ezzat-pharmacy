@@ -24,11 +24,13 @@ export async function proxy(request: NextRequest) {
   });
 
   // getClaims() validates the JWT signature against Supabase's published
-  // keys. Do not trust an unverified session read when guarding admin routes.
-  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  // keys. Its data can be null before the first authenticated request.
+  const { data, error: claimsError } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const path = request.nextUrl.pathname;
   const isAdminRoute = path.startsWith("/admin") && path !== "/admin/login";
   let isRealAdminSession = false;
+
   if (!claimsError && claims?.sub && claims.is_anonymous !== true) {
     // The database allowlist is the source of truth. A normal Supabase Auth
     // user must not gain admin access just by creating an account.
