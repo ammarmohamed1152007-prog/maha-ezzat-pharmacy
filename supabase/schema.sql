@@ -21,6 +21,9 @@ create table if not exists public.products (
   description_ar text,
   description_en text,
   price numeric(10,2) not null check (price >= 0),
+  strip_price numeric(10,2) check (strip_price is null or strip_price >= 0),
+  strips_per_box integer not null default 1 check (strips_per_box >= 1),
+  dosage_form text not null default 'tablet' check (dosage_form in ('cream','tablet','suppository','effervescent')),
   category_id uuid references public.categories(id) on delete set null,
   image_url text,
   manufacturer text,
@@ -40,7 +43,7 @@ create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   customer_name text not null,
   customer_phone text not null,
-  customer_address text not null,
+  customer_address text,
   notes text,
   total numeric(10,2) not null,
   status text not null default 'new'
@@ -208,8 +211,6 @@ begin
      or length(trim(p_customer_name)) > 120
      or coalesce(length(trim(p_customer_phone)), 0) = 0
      or length(trim(p_customer_phone)) > 30
-     or coalesce(length(trim(p_customer_address)), 0) = 0
-     or length(trim(p_customer_address)) > 500
      or length(coalesce(p_notes, '')) > 1000 then
     raise exception 'Invalid customer details';
   end if;
@@ -229,7 +230,7 @@ begin
   insert into public.orders (
     customer_name, customer_phone, customer_address, notes, total, status
   ) values (
-    trim(p_customer_name), trim(p_customer_phone), trim(p_customer_address),
+    trim(p_customer_name), trim(p_customer_phone), nullif(trim(coalesce(p_customer_address, '')), ''),
     nullif(trim(coalesce(p_notes, '')), ''), 0, 'new'
   ) returning id into v_order_id;
 
@@ -253,7 +254,7 @@ begin
 
     select
       case when p_locale = 'ar' then p.name_ar else p.name_en end,
-      p.price,
+      case when v_purchase_unit = 'strip' then p.strip_price else p.price end,
       p.can_sell_by_strip
     into v_product_name, v_unit_price, v_can_sell_by_strip
     from public.products p
@@ -268,6 +269,9 @@ begin
 
     if v_purchase_unit = 'strip' and not v_can_sell_by_strip then
       raise exception 'This product cannot be sold by strip';
+    end if;
+    if v_unit_price is null or v_unit_price < 0 then
+      raise exception 'Product price is not configured';
     end if;
 
     insert into public.order_items (
