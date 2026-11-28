@@ -350,17 +350,34 @@ using (bucket_id = 'prescriptions' and public.is_admin());
 -- ============================================================
 -- SEED: starter categories (edit/add more from the Admin Dashboard)
 -- ============================================================
-insert into public.categories (name_ar, name_en, sort_order) values
-  ('أدوية', 'Medicines', 1),
-  ('فيتامينات ومكملات غذائية', 'Vitamins & Supplements', 2),
-  ('العناية بالبشرة', 'Skincare', 3),
-  ('العناية بالشعر', 'Hair Care', 4),
-  ('مستلزمات الأطفال', 'Baby Care', 5),
-  ('العناية الشخصية', 'Personal Care', 6),
-  ('مستلزمات طبية', 'Medical Supplies', 7),
-  ('العناية بالأسنان', 'Dental Care', 8),
-  ('مسكنات الألم', 'Pain Relief', 9),
-  ('نزلات البرد والإنفلونزا', 'Cold & Flu', 10),
-  ('العناية بالمرأة', 'Women''s Care', 11),
-  ('أخرى', 'Other', 12)
-on conflict do nothing;
+insert into public.categories (name_ar,name_en,sort_order)
+select v.name_ar,v.name_en,v.sort_order from (values
+  ('أدوية','Medicines',1),
+  ('فيتامينات ومكملات غذائية','Vitamins & Supplements',2),
+  ('العناية بالبشرة','Skincare',3),
+  ('العناية بالشعر','Hair Care',4),
+  ('مستلزمات الأطفال','Baby Care',5),
+  ('العناية الشخصية','Personal Care',6),
+  ('مستلزمات طبية','Medical Supplies',7),
+  ('العناية بالأسنان','Dental Care',8),
+  ('مسكنات الألم','Pain Relief',9),
+  ('نزلات البرد والإنفلونزا','Cold & Flu',10),
+  ('العناية بالمرأة','Women''s Care',11),
+  ('أخرى','Other',12),
+  ('مستحضرات التجميل والمكياج','Cosmetics & Makeup',13),
+  ('الشامبو والبلسم','Shampoo & Conditioner',14),
+  ('العطور والسبلاش','Perfumes & Body Splash',15),
+  ('مزيلات العرق','Deodorants',16),
+  ('العناية بالجسم والاستحمام','Body Care & Bath',17),
+  ('واقي الشمس','Sun Protection',18),
+  ('الحلاقة والعناية بالرجال','Shaving & Men''s Care',19),
+  ('الأمومة والرضاعة','Maternity & Breastfeeding',20),
+  ('الإسعافات الأولية والجروح','First Aid & Wound Care',21),
+  ('الأجهزة والمستلزمات الطبية','Medical Devices & Equipment',22),
+  ('العناية بالعين والعدسات','Eye Care & Contact Lenses',23),
+  ('العناية بالقدم','Foot Care',24),
+  ('النظافة النسائية','Feminine Hygiene',25),
+  ('مستلزمات كبار السن','Elderly Care',26)
+) as v(name_ar,name_en,sort_order)
+where not exists (select 1 from public.categories c where c.name_ar=v.name_ar);
+
