@@ -98,9 +98,11 @@ export default function ProductDetailPage() {
           <h1 className="mt-1 font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">
             {field(product, "name")}
           </h1>
-          <p className="mt-3 font-display text-2xl font-extrabold text-teal-900">
-            {product.price} <span className="text-sm font-semibold">{t("common.egp")}</span>
-          </p>
+          <div className="mt-3 space-y-1 font-display text-xl font-extrabold text-teal-900">
+            <p>{t("product.fullBox")}: {product.price} <span className="text-sm font-semibold">{t("common.egp")}</span></p>
+            {product.can_sell_by_strip && <p className="text-base">{t("product.strip")}: {product.strip_price ?? "—"} <span className="text-sm font-semibold">{t("common.egp")}</span></p>}
+            <p className="font-sans text-xs font-semibold text-ink-500">{t(`product.form_${product.dosage_form || "tablet"}`)}{product.can_sell_by_strip ? ` · ${product.strips_per_box} ${t("product.stripsPerBox")}` : ""}</p>
+          </div>
 
           {(product.description_ar || product.description_en) && (
             <p className="mt-4 text-sm leading-relaxed text-ink-700">
@@ -143,7 +145,7 @@ export default function ProductDetailPage() {
                     unit === "strip" ? "bg-teal-900 text-white" : "border border-teal-200 text-ink-700"
                   }`}
                 >
-                  {t("product.strip")}
+                  {t("product.strip")} · {product.strip_price ?? "—"} {t("common.egp")}
                 </button>
               </div>
             </div>
