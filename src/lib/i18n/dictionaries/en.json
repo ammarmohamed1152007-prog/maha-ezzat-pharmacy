@@ -230,7 +230,31 @@
     "stripPriceHint": "Enter the price for one strip. The regular price field is the full box price.",
     "stripPriceRequired": "Enter a strip price when strip sales are enabled.",
     "stripsPerBoxRequired": "Enter the number of strips in the box.",
-    "stripPriceMissing": "Strip price missing"
+    "stripPriceMissing": "Strip price missing",
+    "offers": "Offers",
+    "offerManagement": "Offer management",
+    "addOffer": "Add new offer",
+    "editOffer": "Edit offer",
+    "offerTitleAr": "Offer title (Arabic)",
+    "offerTitleEn": "Offer title (English)",
+    "offerDescriptionAr": "Offer description (Arabic)",
+    "offerDescriptionEn": "Offer description (English)",
+    "offerBadgeAr": "Offer badge (Arabic, e.g. Special offer)",
+    "offerBadgeEn": "Offer badge (English)",
+    "offerImage": "Offer image URL (optional)",
+    "offerLink": "Destination when offer is clicked",
+    "offerStarts": "Offer starts (optional)",
+    "offerEnds": "Offer ends (optional)",
+    "offerSort": "Display order",
+    "offerActive": "Show this offer on the website",
+    "offerSave": "Save offer",
+    "offerDelete": "Delete offer",
+    "offerEmpty": "No offers yet. Add your first offer to display it here.",
+    "offerSaved": "Offer saved successfully.",
+    "offerDeleted": "Offer deleted.",
+    "offerConfirmDelete": "Are you sure you want to delete this offer?",
+    "offerPreview": "Offer preview",
+    "offerLinkHint": "Use /shop for the store or paste a product page link."
   },
   "prescription": {
     "navLabel": "Upload Prescription",
@@ -266,5 +290,10 @@
     "yes": "Yes",
     "no": "No",
     "language": "Language"
+  },
+  "offers": {
+    "sectionTitle": "Offers from Maha Ezzat Pharmacy",
+    "sectionSubtitle": "Explore our latest special offers",
+    "explore": "Explore offer"
   }
-}
+}\n
