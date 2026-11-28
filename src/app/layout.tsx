@@ -11,7 +11,7 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 export const metadata: Metadata = {
   title: "Maha Ezzat Pharmacy | صيدلية دكتورة مها عزت",
   description:
-    "Order medicines, vitamins, skincare and healthcare essentials online from Maha Ezzat Pharmacy in Kafr El Dawar. Fast local delivery, pay on delivery, confirmed via WhatsApp.",
+    "Order medicines, vitamins, skincare and healthcare essentials online from Maha Ezzat Pharmacy in Kafr El Dawar. Place your order for pharmacy pickup and confirm it via WhatsApp.",
 };
 
 export default function RootLayout({
