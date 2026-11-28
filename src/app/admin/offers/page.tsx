@@ -30,6 +30,7 @@ export default function AdminOffersPage() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<OfferForm>(blank);
 
@@ -56,6 +57,27 @@ export default function AdminOffersPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const reset = () => { setEditingId(null); setForm(blank); };
+
+  const uploadOfferImage = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast.error(t("admin.fileTypeInvalid")); return; }
+    if (file.size > 8 * 1024 * 1024) { toast.error(t("admin.offerImageTooLarge")); return; }
+    setUploadingImage(true);
+    try {
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `offers/${crypto.randomUUID()}.${extension}`;
+      const supabase = createClient();
+      const { error } = await supabase.storage.from("product-images").upload(path, file, { cacheControl: "31536000", contentType: file.type, upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+      update("image_url", data.publicUrl);
+      toast.success(t("admin.offerImageUploaded"));
+    } catch (error) {
+      console.error("Offer image upload failed:", error);
+      toast.error(t("common.error"));
+    } finally { setUploadingImage(false); }
+  };
+
 
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -121,14 +143,23 @@ export default function AdminOffersPage() {
           <label><span className={labelClass}>{t("admin.offerDescriptionEn")}</span><textarea rows={3} dir="ltr" className={inputClass} value={form.description_en} onChange={(e) => update("description_en", e.target.value)} /></label>
           <label><span className={labelClass}>{t("admin.offerBadgeAr")}</span><input className={inputClass} value={form.badge_ar} onChange={(e) => update("badge_ar", e.target.value)} placeholder="خصم لفترة محدودة" /></label>
           <label><span className={labelClass}>{t("admin.offerBadgeEn")}</span><input dir="ltr" className={inputClass} value={form.badge_en} onChange={(e) => update("badge_en", e.target.value)} placeholder="LIMITED TIME" /></label>
-          <label className="md:col-span-2"><span className={labelClass}>{t("admin.offerImage")}</span><div className="relative"><ImageIcon className="absolute top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300 rtl:right-3 ltr:left-3" /><input type="url" dir="ltr" className={inputClass+" ltr:pl-10 rtl:pr-10"} value={form.image_url} onChange={(e) => update("image_url", e.target.value)} placeholder="https://..." /></div></label>
+          <div className="md:col-span-2">
+  <span className={labelClass}>{t("admin.offerImage")}</span>
+  <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-teal-200 bg-teal-50/50 px-5 py-7 text-center transition hover:border-teal-500 hover:bg-teal-50 ${uploadingImage ? "pointer-events-none opacity-60" : ""}`}>
+    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-teal-800 shadow-sm"><ImageIcon className="h-6 w-6" /></span>
+    <span className="text-sm font-bold text-teal-950">{uploadingImage ? t("admin.offerImageUploading") : t("admin.offerImageChoose")}</span>
+    <span className="text-xs text-ink-500">{t("admin.offerImageHint")}</span>
+    <input type="file" accept="image/*" className="sr-only" disabled={uploadingImage} onChange={(e) => { void uploadOfferImage(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+  </label>
+  {form.image_url && <button type="button" onClick={() => update("image_url", "")} className="mt-2 text-xs font-bold text-maroon-700 hover:underline">{t("admin.offerImageRemove")}</button>}
+</div>
           <label className="md:col-span-2"><span className={labelClass}>{t("admin.offerLink")}</span><input dir="ltr" className={inputClass} value={form.link_url} onChange={(e) => update("link_url", e.target.value)} placeholder="/shop" /></label>
           <label><span className={labelClass}>{t("admin.offerStarts")}</span><input type="datetime-local" className={inputClass} value={form.starts_at} onChange={(e) => update("starts_at", e.target.value)} /></label>
           <label><span className={labelClass}>{t("admin.offerEnds")}</span><input type="datetime-local" className={inputClass} value={form.ends_at} onChange={(e) => update("ends_at", e.target.value)} /></label>
           <label><span className={labelClass}>{t("admin.offerSort")}</span><input type="number" min="0" className={inputClass} value={form.sort_order} onChange={(e) => update("sort_order", Number(e.target.value))} /></label>
           <label className="flex items-center gap-3 self-end rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3"><input type="checkbox" className="h-4 w-4 accent-teal-800" checked={form.is_active} onChange={(e) => update("is_active", e.target.checked)} /><span className="text-sm font-bold text-teal-950">{t("admin.offerActive")}</span></label>
         </div>
-        {form.image_url && <div className="mx-5 mb-4 overflow-hidden rounded-2xl border border-teal-100"><img src={form.image_url} alt="" className="h-36 w-full object-cover" /></div>}
+        {form.image_url && <div className="mx-5 mb-4 flex max-h-[420px] min-h-48 items-center justify-center overflow-hidden rounded-2xl border border-teal-100 bg-slate-50 p-3"><img src={form.image_url} alt="" className="max-h-[390px] max-w-full object-contain" /></div>}
         <div className="flex justify-end border-t border-teal-100 bg-ink-100/30 px-5 py-4"><button disabled={saving} type="submit" className="flex items-center gap-2 rounded-full bg-teal-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50"><Save className="h-4 w-4" />{saving ? t("common.loading") : t("admin.offerSave")}</button></div>
       </form>
 
@@ -137,7 +168,7 @@ export default function AdminOffersPage() {
         <div className="rounded-3xl border border-dashed border-teal-200 bg-white px-6 py-12 text-center"><BadgePercent className="mx-auto mb-3 h-10 w-10 text-teal-300" /><p className="text-sm font-semibold text-ink-500">{t("admin.offerEmpty")}</p></div>
       ) : <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {offers.map((offer) => <article key={offer.id} className="overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-card">
-          <div className="relative h-32 bg-gradient-to-br from-amber-50 to-rose-50">{offer.image_url ? <img src={offer.image_url} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-amber-500"><BadgePercent className="h-10 w-10" /></div>}
+          <div className="relative flex h-48 items-center justify-center bg-slate-50 p-3">{offer.image_url ? <img src={offer.image_url} alt="" className="h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center text-amber-500"><BadgePercent className="h-10 w-10" /></div>}
             <span className={`absolute top-3 rounded-full px-3 py-1 text-xs font-extrabold ${dir === "rtl" ? "right-3" : "left-3"} ${offer.is_active ? "bg-emerald-100 text-emerald-800" : "bg-ink-100 text-ink-600"}`}>{offer.is_active ? t("admin.visible") : t("admin.hidden")}</span>
           </div>
           <div className="p-4"><h3 className="font-bold text-ink-900">{offer.title_ar}</h3>{offer.title_en && <p dir="ltr" className="mt-1 text-xs text-ink-500">{offer.title_en}</p>}
