@@ -27,6 +27,7 @@ create table if not exists public.products (
   active_ingredient text,
   is_available boolean not null default true,
   is_visible boolean not null default true,
+  can_sell_by_strip boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -54,7 +55,8 @@ create table if not exists public.order_items (
   product_name text not null,
   unit_price numeric(10,2) not null,
   quantity int not null check (quantity > 0),
-  line_total numeric(10,2) not null
+  line_total numeric(10,2) not null,
+  purchase_unit text not null default 'box' check (purchase_unit in ('box', 'strip'))
 );
 
 -- 4. PHARMACY SETTINGS (single row) ----------------------------------
@@ -88,13 +90,53 @@ create trigger trg_products_updated_at
 before update on public.products
 for each row execute function public.set_updated_at();
 
+-- 5. ADMIN ALLOWLIST ------------------------------------------------
+-- Only users explicitly inserted here are pharmacy administrators.
+-- A normal Supabase Auth account (including one created through public
+-- sign-up) must never become an admin merely by being authenticated.
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_users enable row level security;
+revoke all on public.admin_users from public, anon, authenticated;
+
+-- If the admin account already exists, allowlist it automatically.
+insert into public.admin_users (user_id)
+select id from auth.users
+where lower(email) = lower('maha-ezzat@maha-ezzat-pharmacy.local')
+on conflict (user_id) do nothing;
+
 -- ============================================================
 -- ROW LEVEL SECURITY
--- Public (anon) visitors: read-only access to visible products,
--- active categories and settings, and can INSERT orders.
--- Only authenticated users (the pharmacy admin) can write
--- products/categories/settings and read/update orders.
+-- Public (anon, and anonymous-auth customer sessions used for the
+-- prescription upload feature) get read-only access to visible
+-- products, active categories and settings. Order creation is restricted
+-- to the validated SECURITY DEFINER RPC below; only the real pharmacy
+-- admin can read/update/delete customer orders.
 -- ============================================================
+
+-- Anonymous Sign-In sessions carry role = 'authenticated'. The helper
+-- below excludes them and also requires an explicit admin_users allowlist
+-- entry, so ordinary authenticated accounts cannot become administrators.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    auth.role() = 'authenticated'
+    and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+    and exists (
+      select 1 from public.admin_users a where a.user_id = auth.uid()
+    );
+$$;
+
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
 
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
@@ -104,40 +146,153 @@ alter table public.settings enable row level security;
 
 -- Categories: public can read active ones, admin can do everything
 create policy "public read active categories" on public.categories
-  for select using (is_active = true or auth.role() = 'authenticated');
+  for select using (is_active = true or public.is_admin());
 create policy "admin manage categories" on public.categories
-  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  for all using (public.is_admin()) with check (public.is_admin());
 
 -- Products: public can read visible ones, admin can do everything
 create policy "public read visible products" on public.products
-  for select using (is_visible = true or auth.role() = 'authenticated');
+  for select using (is_visible = true or public.is_admin());
 create policy "admin manage products" on public.products
-  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  for all using (public.is_admin()) with check (public.is_admin());
 
--- Orders: public can INSERT (place an order) but not read others' orders.
--- Admin (authenticated) can read/update/delete all orders.
-create policy "public can create orders" on public.orders
-  for insert with check (true);
+-- Orders: only administrators can read/update/delete orders.
+-- Public order creation is performed by the SECURITY DEFINER RPC below,
+-- which writes the order and its items atomically without exposing SELECT.
 create policy "admin read orders" on public.orders
-  for select using (auth.role() = 'authenticated');
+  for select using (public.is_admin());
 create policy "admin update orders" on public.orders
-  for update using (auth.role() = 'authenticated');
+  for update using (public.is_admin());
 create policy "admin delete orders" on public.orders
-  for delete using (auth.role() = 'authenticated');
+  for delete using (public.is_admin());
 
--- Order items follow the same pattern
-create policy "public can create order items" on public.order_items
-  for insert with check (true);
+-- Keep direct table inserts unavailable to browser roles. The RPC below is
+-- the only public order-creation entry point and calculates trusted prices.
+revoke insert on public.orders, public.order_items from public, anon, authenticated;
+
+-- Order items: only administrators can read/manage saved order items.
 create policy "admin read order items" on public.order_items
-  for select using (auth.role() = 'authenticated');
+  for select using (public.is_admin());
 create policy "admin manage order items" on public.order_items
-  for all using (auth.role() = 'authenticated');
+  for all using (public.is_admin());
+
+-- Create an order and its line items atomically. The function validates
+-- products and calculates prices on the database side. Its UUID return
+-- value is only for the order created by this call; customers receive no
+-- SELECT access to customer/order tables.
+create or replace function public.place_order(
+  p_customer_name text,
+  p_customer_phone text,
+  p_customer_address text,
+  p_notes text,
+  p_locale text,
+  p_items jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order_id uuid;
+  v_item jsonb;
+  v_product_id uuid;
+  v_quantity integer;
+  v_purchase_unit text;
+  v_product_name text;
+  v_unit_price numeric(10,2);
+  v_can_sell_by_strip boolean;
+  v_total numeric(10,2) := 0;
+begin
+  if coalesce(length(trim(p_customer_name)), 0) = 0
+     or length(trim(p_customer_name)) > 120
+     or coalesce(length(trim(p_customer_phone)), 0) = 0
+     or length(trim(p_customer_phone)) > 30
+     or coalesce(length(trim(p_customer_address)), 0) = 0
+     or length(trim(p_customer_address)) > 500
+     or length(coalesce(p_notes, '')) > 1000 then
+    raise exception 'Invalid customer details';
+  end if;
+
+  if p_locale is null or p_locale not in ('ar', 'en') then
+    raise exception 'Unsupported locale';
+  end if;
+
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'Invalid order items';
+  end if;
+
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
+    raise exception 'Invalid order items';
+  end if;
+
+  insert into public.orders (
+    customer_name, customer_phone, customer_address, notes, total, status
+  ) values (
+    trim(p_customer_name), trim(p_customer_phone), trim(p_customer_address),
+    nullif(trim(coalesce(p_notes, '')), ''), 0, 'new'
+  ) returning id into v_order_id;
+
+  for v_item in select value from jsonb_array_elements(p_items)
+  loop
+    if jsonb_typeof(v_item) is distinct from 'object' then
+      raise exception 'Invalid order item';
+    end if;
+
+    v_product_id := nullif(v_item ->> 'product_id', '')::uuid;
+    v_quantity := (v_item ->> 'quantity')::integer;
+    v_purchase_unit := coalesce(v_item ->> 'purchase_unit', 'box');
+
+    if v_product_id is null or v_quantity is null or v_quantity < 1 or v_quantity > 100 then
+      raise exception 'Invalid order item';
+    end if;
+
+    if v_purchase_unit not in ('box', 'strip') then
+      raise exception 'Invalid purchase unit';
+    end if;
+
+    select
+      case when p_locale = 'ar' then p.name_ar else p.name_en end,
+      p.price,
+      p.can_sell_by_strip
+    into v_product_name, v_unit_price, v_can_sell_by_strip
+    from public.products p
+    where p.id = v_product_id
+      and p.is_visible = true
+      and p.is_available = true
+    for share;
+
+    if not found then
+      raise exception 'A product is no longer available';
+    end if;
+
+    if v_purchase_unit = 'strip' and not v_can_sell_by_strip then
+      raise exception 'This product cannot be sold by strip';
+    end if;
+
+    insert into public.order_items (
+      order_id, product_id, product_name, unit_price, quantity, line_total, purchase_unit
+    ) values (
+      v_order_id, v_product_id, v_product_name, v_unit_price,
+      v_quantity, v_unit_price * v_quantity, v_purchase_unit
+    );
+
+    v_total := v_total + (v_unit_price * v_quantity);
+  end loop;
+
+  update public.orders set total = v_total where id = v_order_id;
+  return v_order_id;
+end;
+$$;
+
+revoke all on function public.place_order(text, text, text, text, text, jsonb) from public;
+grant execute on function public.place_order(text, text, text, text, text, jsonb) to anon, authenticated;
 
 -- Settings: public can read, only admin can update
 create policy "public read settings" on public.settings
   for select using (true);
 create policy "admin update settings" on public.settings
-  for update using (auth.role() = 'authenticated');
+  for update using (public.is_admin());
 
 -- ============================================================
 -- STORAGE: bucket for product images
@@ -152,15 +307,41 @@ using (bucket_id = 'product-images');
 
 create policy "admin upload product images"
 on storage.objects for insert
-with check (bucket_id = 'product-images' and auth.role() = 'authenticated');
+with check (bucket_id = 'product-images' and public.is_admin());
 
 create policy "admin update product images"
 on storage.objects for update
-using (bucket_id = 'product-images' and auth.role() = 'authenticated');
+using (bucket_id = 'product-images' and public.is_admin());
 
 create policy "admin delete product images"
 on storage.objects for delete
-using (bucket_id = 'product-images' and auth.role() = 'authenticated');
+using (bucket_id = 'product-images' and public.is_admin());
+
+-- ============================================================
+-- STORAGE: private bucket for prescription uploads
+-- Not public — the only access path is a short-lived signed URL
+-- generated at upload time and sent to the pharmacy via WhatsApp.
+-- ============================================================
+insert into storage.buckets (id, name, public)
+values ('prescriptions', 'prescriptions', false)
+on conflict (id) do nothing;
+
+create policy "customers upload own prescription"
+on storage.objects for insert
+with check (bucket_id = 'prescriptions' and auth.uid() is not null);
+
+create policy "customers read own prescription"
+on storage.objects for select
+using (bucket_id = 'prescriptions' and owner = auth.uid());
+
+create policy "admin read all prescriptions"
+on storage.objects for select
+using (bucket_id = 'prescriptions' and public.is_admin());
+
+-- NOTE: Anonymous Sign-Ins must be enabled in Supabase Dashboard ->
+-- Authentication -> Sign In / Providers for prescription uploads to
+-- work (customers never see a login — it's a silent, invisible
+-- session created only to scope their uploaded file privately).
 
 -- ============================================================
 -- SEED: starter categories (edit/add more from the Admin Dashboard)

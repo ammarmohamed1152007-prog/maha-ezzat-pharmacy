@@ -5,10 +5,11 @@ import Image from "next/image";
 import { Minus, Plus, Trash2, ShoppingBag, ImageOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCart } from "@/lib/CartProvider";
+import { formatUnitLabel } from "@/lib/units";
 import EmptyState from "@/components/EmptyState";
 
 export default function CartPage() {
-  const { t, field } = useI18n();
+  const { t, field, locale } = useI18n();
   const { items, updateQuantity, removeItem, subtotal, totalItems } = useCart();
 
   if (items.length === 0) {
@@ -36,7 +37,7 @@ export default function CartPage() {
         <ul className="space-y-3">
           {items.map((item) => (
             <li
-              key={item.id}
+              key={item.key}
               className="flex items-center gap-4 rounded-card border border-teal-100 bg-white p-3"
             >
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-teal-50">
@@ -54,13 +55,16 @@ export default function CartPage() {
                   {field(item, "name")}
                 </Link>
                 <p className="mt-1 text-xs text-ink-500">
-                  {item.price} {t("common.egp")} {t("cart.each")}
+                  {item.price} {t("common.egp")} {t("cart.each")} ·{" "}
+                  <span className="font-semibold text-teal-800">
+                    {formatUnitLabel(item.purchase_unit, item.quantity, locale)}
+                  </span>
                 </p>
 
                 <div className="mt-2 flex items-center justify-between">
                   <div className="flex items-center rounded-full border border-teal-200">
                     <button
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      onClick={() => updateQuantity(item.key, item.quantity - 1)}
                       className="flex h-8 w-8 items-center justify-center text-teal-900"
                       aria-label="decrease"
                     >
@@ -68,7 +72,7 @@ export default function CartPage() {
                     </button>
                     <span className="w-7 text-center text-sm font-bold">{item.quantity}</span>
                     <button
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      onClick={() => updateQuantity(item.key, item.quantity + 1)}
                       className="flex h-8 w-8 items-center justify-center text-teal-900"
                       aria-label="increase"
                     >
@@ -82,7 +86,7 @@ export default function CartPage() {
               </div>
 
               <button
-                onClick={() => removeItem(item.id)}
+                onClick={() => removeItem(item.key)}
                 aria-label={t("cart.remove")}
                 className="shrink-0 rounded-full p-2 text-maroon-700 hover:bg-maroon-100"
               >

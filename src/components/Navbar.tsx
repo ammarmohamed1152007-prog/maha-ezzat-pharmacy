@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingCart, Menu, X } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCart } from "@/lib/CartProvider";
 import { useSettings } from "@/lib/SettingsProvider";
@@ -77,6 +77,13 @@ export default function Navbar() {
         </form>
 
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/prescription"
+            className="flex items-center gap-1.5 rounded-full bg-maroon-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-maroon-800 sm:px-4"
+          >
+            <FileText className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("prescription.navLabel")}</span>
+          </Link>
           <LanguageSwitcher />
           <Link
             href="/cart"

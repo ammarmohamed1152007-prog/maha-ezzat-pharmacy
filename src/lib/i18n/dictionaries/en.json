@@ -41,7 +41,10 @@
     "addedToCart": "Added to cart",
     "backToShop": "Back to shop",
     "notFound": "This product could not be found.",
-    "relatedProducts": "You may also like"
+    "relatedProducts": "You may also like",
+    "purchaseType": "Purchase type",
+    "fullBox": "Full Box",
+    "strip": "Strip"
   },
   "shop": {
     "title": "Shop",
@@ -176,7 +179,37 @@
     "productSaved": "Product saved successfully.",
     "productDeleted": "Product deleted.",
     "fileTooLarge": "Image is too large (max 5MB).",
-    "fileTypeInvalid": "Please upload a JPG, PNG or WEBP image."
+    "fileTypeInvalid": "Please upload a JPG, PNG or WEBP image.",
+    "canSellByStrip": "Can this product be sold by strip?",
+    "canSellByStripHint": "If enabled, customers can choose between a full box or a single strip when ordering this product.",
+    "stripSaleColumn": "Strip Sale",
+    "stripAvailable": "Strip Available",
+    "boxOnly": "Box Only"
+  },
+  "prescription": {
+    "navLabel": "Upload Prescription",
+    "pageTitle": "Upload Prescription",
+    "intro": "Send us a photo of your prescription and our pharmacist will confirm the medicines, availability and price with you on WhatsApp.",
+    "warning": "Please make sure the prescription is clear and all medicine names are readable.",
+    "takePhoto": "Take Photo",
+    "chooseFromGallery": "Choose from Gallery",
+    "replaceImage": "Replace Image",
+    "removeImage": "Remove",
+    "customerInfoOptional": "Your Information (optional)",
+    "fullNameOptional": "Full Name",
+    "phoneOptional": "Phone Number",
+    "notesOptional": "Notes",
+    "notesPlaceholder": "Anything the pharmacist should know",
+    "sendButton": "Send Prescription via WhatsApp",
+    "imageRequired": "Please attach a photo of the prescription first.",
+    "uploading": "Uploading prescription...",
+    "uploadFailed": "We couldn't upload the prescription. Please check your connection and try again.",
+    "uploadSuccessTitle": "Prescription uploaded",
+    "uploadSuccessBody": "Your prescription has been uploaded securely. Tap below to send it to the pharmacy on WhatsApp.",
+    "openWhatsApp": "Open WhatsApp",
+    "fileTooLarge": "Image is too large (max 8MB).",
+    "fileTypeInvalid": "Please upload a JPG, PNG or WEBP image.",
+    "privacyNote": "Your prescription photo is stored privately and is only accessible through the secure link sent to the pharmacy."
   },
   "common": {
     "egp": "EGP",

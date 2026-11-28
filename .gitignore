@@ -1,5 +1,8 @@
-node_modules
-.next
-.env
-.env.local
-out
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+!.env.example
+*.pem
+.DS_Store

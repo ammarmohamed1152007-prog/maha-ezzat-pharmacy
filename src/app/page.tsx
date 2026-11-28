@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowLeft, ShieldCheck, Truck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowLeft, ShieldCheck, Truck, Wallet, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useSettings } from "@/lib/SettingsProvider";
 import { fetchCategories, fetchVisibleProducts } from "@/lib/data";
@@ -20,11 +20,15 @@ export default function HomePage() {
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    Promise.all([fetchCategories(), fetchVisibleProducts()])
-      .then(([cats, prods]) => {
-        setCategories(cats);
-        setProducts(prods.slice(0, 8));
-      })
+    // Fetched independently (not via Promise.all): if the products
+    // fetch fails for any reason, it must not prevent categories —
+    // which succeeded on their own — from ever reaching state.
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => {});
+
+    fetchVisibleProducts()
+      .then((prods) => setProducts(prods.slice(0, 8)))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
@@ -71,6 +75,23 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Prescription upload banner */}
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+        <Link
+          href="/prescription"
+          className="flex flex-col items-center gap-4 rounded-card border border-maroon-100 bg-maroon-700 px-6 py-6 text-center text-white transition hover:bg-maroon-800 sm:flex-row sm:text-start"
+        >
+          <FileText className="h-9 w-9 shrink-0" />
+          <div className="flex-1">
+            <p className="font-display text-base font-bold">{t("prescription.navLabel")}</p>
+            <p className="mt-0.5 text-sm text-white/85">{t("prescription.intro")}</p>
+          </div>
+          <span className="rounded-full bg-white px-5 py-2 text-sm font-bold text-maroon-700">
+            {t("prescription.navLabel")}
+          </span>
+        </Link>
       </section>
 
       {/* Why order from us */}

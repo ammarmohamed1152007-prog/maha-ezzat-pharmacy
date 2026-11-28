@@ -98,6 +98,7 @@ export default function AdminProductsPage() {
                 <th className="px-4 py-3 text-start">{t("admin.productName_en")}</th>
                 <th className="px-4 py-3 text-start">{t("product.category")}</th>
                 <th className="px-4 py-3 text-start">{t("product.price")}</th>
+                <th className="px-4 py-3 text-start">{t("admin.stripSaleColumn")}</th>
                 <th className="px-4 py-3 text-start">{t("admin.status")}</th>
                 <th className="px-4 py-3 text-start">{t("product.available")}</th>
                 <th className="px-4 py-3"></th>
@@ -127,6 +128,15 @@ export default function AdminProductsPage() {
                   </td>
                   <td className="px-4 py-3 font-semibold text-ink-900">
                     {p.price} {t("common.egp")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        p.can_sell_by_strip ? "bg-teal-50 text-teal-800" : "bg-ink-100 text-ink-500"
+                      }`}
+                    >
+                      {p.can_sell_by_strip ? t("admin.stripAvailable") : t("admin.boxOnly")}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <button

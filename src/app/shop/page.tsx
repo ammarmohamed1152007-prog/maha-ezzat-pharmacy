@@ -38,9 +38,15 @@ function ShopPageInner() {
   const [sort, setSort] = useState<SortKey>("newest");
 
   useEffect(() => {
-    Promise.all([fetchCategories(), fetchVisibleProducts()])
-      .then(([cats, prods]) => {
-        setCategories(cats);
+    // Fetched independently (not via Promise.all): if the products
+    // fetch fails for any reason, it must not prevent categories —
+    // which succeeded on their own — from ever reaching state.
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => {});
+
+    fetchVisibleProducts()
+      .then((prods) => {
         setProducts(prods);
         const highest = prods.reduce((m, p) => Math.max(m, p.price), 0);
         setPriceCeiling(highest || 1000);

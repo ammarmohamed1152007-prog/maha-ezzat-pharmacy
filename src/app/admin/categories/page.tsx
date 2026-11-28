@@ -11,7 +11,6 @@ import EmptyState from "@/components/EmptyState";
 
 export default function AdminCategoriesPage() {
   const { t } = useI18n();
-  const supabase = createClient();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +23,7 @@ export default function AdminCategoriesPage() {
 
   const load = async () => {
     setLoading(true);
+    const supabase = createClient();
     const { data } = await supabase.from("categories").select("*").order("sort_order");
     setCategories(data ?? []);
     setLoading(false);
@@ -50,6 +50,7 @@ export default function AdminCategoriesPage() {
 
   const save = async () => {
     if (!nameAr.trim() || !nameEn.trim()) return;
+    const supabase = createClient();
     if (editing) {
       const { error } = await supabase
         .from("categories")
@@ -68,6 +69,7 @@ export default function AdminCategoriesPage() {
   };
 
   const toggleActive = async (c: Category) => {
+    const supabase = createClient();
     const { error } = await supabase
       .from("categories")
       .update({ is_active: !c.is_active })
@@ -77,6 +79,7 @@ export default function AdminCategoriesPage() {
   };
 
   const remove = async (id: string) => {
+    const supabase = createClient();
     const { error } = await supabase.from("categories").delete().eq("id", id);
     if (error) return toast.error(t("common.error"));
     setCategories((prev) => prev.filter((c) => c.id !== id));

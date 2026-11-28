@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingCart, ImageOff } from "lucide-react";
@@ -10,6 +11,10 @@ import { useCart } from "@/lib/CartProvider";
 export default function ProductCard({ product }: { product: Product }) {
   const { t, field } = useI18n();
   const { addItem } = useCart();
+  // Strip-enabled products require an explicit unit choice before
+  // adding to cart, so the quick "Add to Cart" button turns into an
+  // inline Box/Strip choice instead of adding immediately.
+  const [choosingUnit, setChoosingUnit] = useState(false);
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-card border border-teal-100 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -53,14 +58,39 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
-        <button
-          onClick={() => addItem(product)}
-          disabled={!product.is_available}
-          className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-teal-900 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-300"
-        >
-          <ShoppingCart className="h-3.5 w-3.5" />
-          {t("product.addToCart")}
-        </button>
+        {choosingUnit ? (
+          <div className="mt-1 flex gap-1.5">
+            <button
+              onClick={() => {
+                addItem(product, 1, "box");
+                setChoosingUnit(false);
+              }}
+              className="flex-1 rounded-full bg-teal-900 py-2 text-[11px] font-bold text-white hover:bg-teal-800"
+            >
+              {t("product.fullBox")}
+            </button>
+            <button
+              onClick={() => {
+                addItem(product, 1, "strip");
+                setChoosingUnit(false);
+              }}
+              className="flex-1 rounded-full border border-teal-800 py-2 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+            >
+              {t("product.strip")}
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() =>
+              product.can_sell_by_strip ? setChoosingUnit(true) : addItem(product, 1, "box")
+            }
+            disabled={!product.is_available}
+            className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-teal-900 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-300"
+          >
+            <ShoppingCart className="h-3.5 w-3.5" />
+            {t("product.addToCart")}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { ArrowRight, ArrowLeft, Minus, Plus, ImageOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCart } from "@/lib/CartProvider";
 import { fetchProductById } from "@/lib/data";
-import type { Product } from "@/lib/types";
+import type { Product, PurchaseUnit } from "@/lib/types";
 import EmptyState from "@/components/EmptyState";
 
 export default function ProductDetailPage() {
@@ -19,6 +19,7 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
   const [qty, setQty] = useState(1);
+  const [unit, setUnit] = useState<PurchaseUnit>("box");
   const Arrow = dir === "rtl" ? ArrowRight : ArrowLeft;
 
   useEffect(() => {
@@ -122,7 +123,38 @@ export default function ProductDetailPage() {
             )}
           </dl>
 
-          <div className="mt-6 flex items-center gap-4">
+          {product.can_sell_by_strip && (
+            <div className="mt-6">
+              <span className="mb-2 block text-sm font-bold text-ink-900">
+                {t("product.purchaseType")}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setUnit("box")}
+                  className={`rounded-full px-4 py-2 text-sm font-bold ${
+                    unit === "box" ? "bg-teal-900 text-white" : "border border-teal-200 text-ink-700"
+                  }`}
+                >
+                  {t("product.fullBox")}
+                </button>
+                <button
+                  onClick={() => setUnit("strip")}
+                  className={`rounded-full px-4 py-2 text-sm font-bold ${
+                    unit === "strip" ? "bg-teal-900 text-white" : "border border-teal-200 text-ink-700"
+                  }`}
+                >
+                  {t("product.strip")}
+                </button>
+              </div>
+            </div>
+          )}
+          {!product.can_sell_by_strip && (
+            <p className="mt-6 text-sm font-semibold text-ink-500">
+              {t("product.purchaseType")}: {t("product.fullBox")}
+            </p>
+          )}
+
+          <div className="mt-4 flex items-center gap-4">
             <span className="text-sm font-bold text-ink-900">{t("product.quantity")}</span>
             <div className="flex items-center rounded-full border border-teal-200">
               <button
@@ -144,7 +176,7 @@ export default function ProductDetailPage() {
           </div>
 
           <button
-            onClick={() => addItem(product, qty)}
+            onClick={() => addItem(product, qty, product.can_sell_by_strip ? unit : "box")}
             disabled={!product.is_available}
             className="mt-6 w-full rounded-full bg-teal-900 py-3 text-sm font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-300 sm:w-auto sm:px-10"
           >

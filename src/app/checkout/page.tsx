@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCart } from "@/lib/CartProvider";
 import { useSettings } from "@/lib/SettingsProvider";
 import { buildWhatsAppMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { formatUnitLabel } from "@/lib/units";
 import { createClient } from "@/lib/supabase/client";
 import EmptyState from "@/components/EmptyState";
 
@@ -66,30 +67,19 @@ export default function CheckoutPage() {
   const saveOrderToDatabase = async () => {
     try {
       const supabase = createClient();
-      const { data: order, error } = await supabase
-        .from("orders")
-        .insert({
-          customer_name: form.name.trim(),
-          customer_phone: form.phone.trim(),
-          customer_address: form.address.trim(),
-          notes: form.notes.trim() || null,
-          total: subtotal,
-          status: "new",
-        })
-        .select()
-        .single();
-      if (error || !order) throw error;
-
-      const orderItems = items.map((i) => ({
-        order_id: order.id,
-        product_id: i.id,
-        product_name: locale === "ar" ? i.name_ar : i.name_en,
-        unit_price: i.price,
-        quantity: i.quantity,
-        line_total: i.price * i.quantity,
-      }));
-      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-      if (itemsError) throw itemsError;
+      const { data: orderId, error } = await supabase.rpc("place_order", {
+        p_customer_name: form.name.trim(),
+        p_customer_phone: form.phone.trim(),
+        p_customer_address: form.address.trim(),
+        p_notes: form.notes.trim() || null,
+        p_locale: locale,
+        p_items: items.map((item) => ({
+          product_id: item.id,
+          quantity: item.quantity,
+          purchase_unit: item.purchase_unit,
+        })),
+      });
+      if (error || !orderId) throw error || new Error("Order could not be saved");
       setSaveNote(t("checkout.orderSaved"));
     } catch {
       setSaveNote(t("checkout.orderSaveFailed"));
@@ -193,9 +183,9 @@ export default function CheckoutPage() {
 
           <ul className="divide-y divide-teal-100">
             {items.map((i) => (
-              <li key={i.id} className="flex items-center justify-between py-2.5 text-sm">
+              <li key={i.key} className="flex items-center justify-between py-2.5 text-sm">
                 <span className="text-ink-900">
-                  {field(i, "name")} × {i.quantity}
+                  {field(i, "name")} × {i.quantity} {formatUnitLabel(i.purchase_unit, i.quantity, locale)}
                 </span>
                 <span className="font-semibold text-ink-700">
                   {(i.price * i.quantity).toFixed(0)} {t("common.egp")}

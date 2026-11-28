@@ -1,4 +1,5 @@
 export type Locale = "ar" | "en";
+export type PurchaseUnit = "box" | "strip";
 
 export interface Category {
   id: string;
@@ -21,18 +22,21 @@ export interface Product {
   active_ingredient: string | null;
   is_available: boolean;
   is_visible: boolean;
+  can_sell_by_strip: boolean;
   created_at: string;
   updated_at: string;
   categories?: Category | null;
 }
 
 export interface CartItem {
+  key: string; // unique per product+unit combo: `${product id}::${purchase_unit}`
   id: string; // product id
   name_ar: string;
   name_en: string;
   price: number;
   image_url: string | null;
   quantity: number;
+  purchase_unit: PurchaseUnit;
 }
 
 export interface Settings {
@@ -63,4 +67,5 @@ export interface OrderItemInput {
   unit_price: number;
   quantity: number;
   line_total: number;
+  purchase_unit: PurchaseUnit;
 }

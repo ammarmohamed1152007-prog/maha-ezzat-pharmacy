@@ -41,7 +41,10 @@
     "addedToCart": "تمت إضافة المنتج إلى السلة",
     "backToShop": "العودة إلى المتجر",
     "notFound": "لم يتم العثور على هذا المنتج.",
-    "relatedProducts": "قد يعجبك أيضاً"
+    "relatedProducts": "قد يعجبك أيضاً",
+    "purchaseType": "طريقة الشراء",
+    "fullBox": "علبة كاملة",
+    "strip": "شريط"
   },
   "shop": {
     "title": "المتجر",
@@ -176,7 +179,37 @@
     "productSaved": "تم حفظ المنتج بنجاح.",
     "productDeleted": "تم حذف المنتج.",
     "fileTooLarge": "حجم الصورة كبير جداً (الحد الأقصى 5 ميجابايت).",
-    "fileTypeInvalid": "يرجى رفع صورة بصيغة JPG أو PNG أو WEBP."
+    "fileTypeInvalid": "يرجى رفع صورة بصيغة JPG أو PNG أو WEBP.",
+    "canSellByStrip": "متاح البيع بالشريط؟",
+    "canSellByStripHint": "عند التفعيل، يمكن للعميل الاختيار بين علبة كاملة أو شريط واحد عند طلب هذا المنتج.",
+    "stripSaleColumn": "البيع بالشريط",
+    "stripAvailable": "متاح البيع بالشريط",
+    "boxOnly": "علبة فقط"
+  },
+  "prescription": {
+    "navLabel": "رفع الروشتة",
+    "pageTitle": "رفع الروشتة",
+    "intro": "أرسل لنا صورة الروشتة وسيقوم الصيدلي بتأكيد الأدوية وتوفرها وسعرها معك عبر واتساب.",
+    "warning": "يرجى التأكد من أن صورة الروشتة واضحة وأن جميع أسماء الأدوية مقروءة.",
+    "takePhoto": "التقاط صورة",
+    "chooseFromGallery": "اختيار من المعرض",
+    "replaceImage": "استبدال الصورة",
+    "removeImage": "إزالة",
+    "customerInfoOptional": "بياناتك (اختياري)",
+    "fullNameOptional": "الاسم الكامل",
+    "phoneOptional": "رقم الهاتف",
+    "notesOptional": "ملاحظات",
+    "notesPlaceholder": "أي شيء يجب أن يعرفه الصيدلي",
+    "sendButton": "إرسال الروشتة عبر واتساب",
+    "imageRequired": "يرجى إرفاق صورة الروشتة أولاً.",
+    "uploading": "جاري رفع الروشتة...",
+    "uploadFailed": "لم نتمكن من رفع الروشتة. يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.",
+    "uploadSuccessTitle": "تم رفع الروشتة",
+    "uploadSuccessBody": "تم رفع صورة الروشتة بشكل آمن. اضغط أدناه لإرسالها إلى الصيدلية عبر واتساب.",
+    "openWhatsApp": "فتح واتساب",
+    "fileTooLarge": "حجم الصورة كبير جداً (الحد الأقصى 8 ميجابايت).",
+    "fileTypeInvalid": "يرجى رفع صورة بصيغة JPG أو PNG أو WEBP.",
+    "privacyNote": "يتم حفظ صورة الروشتة بشكل خاص، ولا يمكن الوصول إليها إلا عبر الرابط الآمن المرسل إلى الصيدلية."
   },
   "common": {
     "egp": "جنيه",

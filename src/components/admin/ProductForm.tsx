@@ -19,7 +19,6 @@ interface Props {
 export default function ProductForm({ initial }: Props) {
   const { t } = useI18n();
   const router = useRouter();
-  const supabase = createClient();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [nameAr, setNameAr] = useState(initial?.name_ar ?? "");
@@ -31,6 +30,7 @@ export default function ProductForm({ initial }: Props) {
   const [manufacturer, setManufacturer] = useState(initial?.manufacturer ?? "");
   const [activeIngredient, setActiveIngredient] = useState(initial?.active_ingredient ?? "");
   const [isAvailable, setIsAvailable] = useState(initial?.is_available ?? true);
+  const [canSellByStrip, setCanSellByStrip] = useState(initial?.can_sell_by_strip ?? false);
 
   const [imagePreview, setImagePreview] = useState<string | null>(initial?.image_url ?? null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -39,6 +39,7 @@ export default function ProductForm({ initial }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    const supabase = createClient();
     supabase
       .from("categories")
       .select("*")
@@ -74,6 +75,7 @@ export default function ProductForm({ initial }: Props) {
   const uploadImage = async (): Promise<string | null> => {
     if (!imageFile) return initial?.image_url ?? null;
     setUploading(true);
+    const supabase = createClient();
     const ext = imageFile.name.split(".").pop();
     const path = `products/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("product-images").upload(path, imageFile, {
@@ -110,9 +112,11 @@ export default function ProductForm({ initial }: Props) {
       manufacturer: manufacturer.trim() || null,
       active_ingredient: activeIngredient.trim() || null,
       is_available: isAvailable,
+      can_sell_by_strip: canSellByStrip,
       image_url: imageUrl,
     };
 
+    const supabase = createClient();
     const { error } = initial
       ? await supabase.from("products").update(payload).eq("id", initial.id)
       : await supabase.from("products").insert({ ...payload, is_visible: true });
@@ -289,6 +293,33 @@ export default function ProductForm({ initial }: Props) {
             {t("product.outOfStock")}
           </button>
         </div>
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-ink-700">
+          {t("admin.canSellByStrip")}
+        </label>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setCanSellByStrip(true)}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${
+              canSellByStrip ? "bg-teal-900 text-white" : "border border-teal-200 text-ink-700"
+            }`}
+          >
+            {t("common.yes")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCanSellByStrip(false)}
+            className={`rounded-full px-4 py-2 text-sm font-bold ${
+              !canSellByStrip ? "bg-teal-900 text-white" : "border border-teal-200 text-ink-700"
+            }`}
+          >
+            {t("common.no")}
+          </button>
+        </div>
+        <p className="mt-1.5 text-xs text-ink-500">{t("admin.canSellByStripHint")}</p>
       </div>
 
       <button

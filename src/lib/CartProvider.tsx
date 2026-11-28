@@ -9,16 +9,36 @@ import {
   ReactNode,
 } from "react";
 import toast from "react-hot-toast";
-import type { CartItem, Product } from "@/lib/types";
+import type { CartItem, Product, PurchaseUnit } from "@/lib/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const STORAGE_KEY = "mep_cart";
 
+function cartKey(productId: string, unit: PurchaseUnit) {
+  return `${productId}::${unit}`;
+}
+
+// Carts saved before the strip/box feature existed have items with no
+// `purchase_unit` or `key` field. Treat those as "box" (their only
+// possible meaning at the time) instead of discarding the customer's
+// cart on their next visit.
+function normalizeStoredItems(raw: unknown): CartItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((item: any) => {
+    const purchase_unit: PurchaseUnit = item.purchase_unit === "strip" ? "strip" : "box";
+    return {
+      ...item,
+      purchase_unit,
+      key: item.key ?? cartKey(item.id, purchase_unit),
+    } as CartItem;
+  });
+}
+
 interface CartContextValue {
   items: CartItem[];
-  addItem: (product: Product, quantity?: number) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  addItem: (product: Product, quantity?: number, purchaseUnit?: PurchaseUnit) => void;
+  removeItem: (key: string) => void;
+  updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
@@ -34,7 +54,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) setItems(normalizeStoredItems(JSON.parse(raw)));
     } catch {
       // corrupted cart data — start fresh rather than crash
     }
@@ -46,36 +66,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
 
-  const addItem = (product: Product, quantity = 1) => {
+  const addItem = (product: Product, quantity = 1, purchaseUnit: PurchaseUnit = "box") => {
+    const key = cartKey(product.id, purchaseUnit);
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
+      const existing = prev.find((i) => i.key === key);
       if (existing) {
         return prev.map((i) =>
-          i.id === product.id ? { ...i, quantity: i.quantity + quantity } : i
+          i.key === key ? { ...i, quantity: i.quantity + quantity } : i
         );
       }
       return [
         ...prev,
         {
+          key,
           id: product.id,
           name_ar: product.name_ar,
           name_en: product.name_en,
           price: product.price,
           image_url: product.image_url,
           quantity,
+          purchase_unit: purchaseUnit,
         },
       ];
     });
     toast.success(t("product.addedToCart"));
   };
 
-  const removeItem = (id: string) =>
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeItem = (key: string) =>
+    setItems((prev) => prev.filter((i) => i.key !== key));
 
-  const updateQuantity = (id: string, quantity: number) => {
-    if (quantity <= 0) return removeItem(id);
+  const updateQuantity = (key: string, quantity: number) => {
+    if (quantity <= 0) return removeItem(key);
     setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity } : i))
+      prev.map((i) => (i.key === key ? { ...i, quantity } : i))
     );
   };
 

@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
 
 // The Admin Dashboard is only reachable after Supabase confirms a real
-// session (see src/middleware.ts) — this form is not a client-side gate.
+// session (see src/proxy.ts) — this form is not a client-side gate.
 // A "username" is mapped to the Supabase Auth email under the hood, e.g.
 // "Maha Ezzat" -> maha-ezzat@maha-ezzat-pharmacy.local (see README).
 function usernameToEmail(username: string) {

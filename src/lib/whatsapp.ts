@@ -1,4 +1,5 @@
 import type { CartItem, Locale } from "@/lib/types";
+import { formatUnitLabel } from "@/lib/units";
 
 interface BuildMessageArgs {
   locale: Locale;
@@ -45,8 +46,9 @@ export function buildWhatsAppMessage({
   items.forEach((item, idx) => {
     const name = isAr ? item.name_ar : item.name_en;
     const lineTotal = item.price * item.quantity;
+    const unitLabel = formatUnitLabel(item.purchase_unit, item.quantity, locale);
     lines.push(`${idx + 1}. ${name}`);
-    lines.push(`   ${isAr ? "الكمية" : "Qty"}: ${item.quantity}`);
+    lines.push(`   ${isAr ? "الكمية" : "Qty"}: ${item.quantity} ${unitLabel}`);
     lines.push(`   ${isAr ? "السعر" : "Price"}: ${item.price} ${currency}`);
     lines.push(`   ${isAr ? "الإجمالي" : "Total"}: ${lineTotal} ${currency}`);
     lines.push("");
@@ -69,4 +71,61 @@ export function buildWhatsAppMessage({
 export function buildWhatsAppUrl(phoneNumber: string, message: string): string {
   const digits = phoneNumber.replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
+interface BuildPrescriptionMessageArgs {
+  locale: Locale;
+  pharmacyName: string;
+  customerName: string;
+  customerPhone: string;
+  notes: string;
+  imageUrl: string;
+}
+
+export function buildPrescriptionMessage({
+  locale,
+  pharmacyName,
+  customerName,
+  customerPhone,
+  notes,
+  imageUrl,
+}: BuildPrescriptionMessageArgs): string {
+  const isAr = locale === "ar";
+  const lines: string[] = [];
+
+  lines.push(
+    isAr
+      ? `طلب صرف روشتة من موقع ${pharmacyName} 💊`
+      : `Prescription request from ${pharmacyName} website 💊`
+  );
+  lines.push("");
+
+  if (customerName.trim()) {
+    lines.push(isAr ? "اسم العميل:" : "Customer name:");
+    lines.push(customerName.trim());
+    lines.push("");
+  }
+
+  if (customerPhone.trim()) {
+    lines.push(isAr ? "رقم الهاتف:" : "Phone number:");
+    lines.push(customerPhone.trim());
+    lines.push("");
+  }
+
+  if (notes.trim()) {
+    lines.push(isAr ? "ملاحظات:" : "Notes:");
+    lines.push(notes.trim());
+    lines.push("");
+  }
+
+  lines.push(isAr ? "صورة الروشتة:" : "Prescription image:");
+  lines.push(imageUrl);
+  lines.push("");
+  lines.push(
+    isAr
+      ? "(الرابط صالح لمدة محدودة لحماية خصوصية العميل)"
+      : "(link valid for a limited time to protect customer privacy)"
+  );
+
+  return lines.join("\n");
 }
