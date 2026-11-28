@@ -158,7 +158,6 @@ drop policy if exists "public read active offers" on public.offers;
 create policy "public read active offers" on public.offers for select using (is_active = true and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at > now()));
 drop policy if exists "admin manage offers" on public.offers;
 create policy "admin manage offers" on public.offers for all using (public.is_admin()) with check (public.is_admin());
-create or replace function public.set_updated_at() returns trigger language plpgsql as $ begin new.updated_at = now(); return new; end; $;
 drop trigger if exists trg_offers_updated_at on public.offers;
 create trigger trg_offers_updated_at before update on public.offers for each row execute function public.set_updated_at();
 
