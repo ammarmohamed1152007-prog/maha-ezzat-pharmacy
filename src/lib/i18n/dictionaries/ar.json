@@ -195,7 +195,8 @@
     "stripsPerBox": "عدد الشرائط في العلبة",
     "stripPriceHint": "اكتب سعر الشريط الواحد. سعر العلبة يتم إدخاله في خانة السعر الأساسية.",
     "stripPriceRequired": "أدخل سعر الشريط عند تفعيل البيع بالشريط.",
-    "stripsPerBoxRequired": "أدخل عدد الشرائط داخل العلبة."
+    "stripsPerBoxRequired": "أدخل عدد الشرائط داخل العلبة.",
+    "stripPriceMissing": "سعر الشريط غير محدد"
   },
   "prescription": {
     "navLabel": "رفع الروشتة",
