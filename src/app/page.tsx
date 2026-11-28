@@ -92,9 +92,9 @@ export default function HomePage() {
               const title = dir === "rtl" ? offer.title_ar : (offer.title_en || offer.title_ar);
               const description = dir === "rtl" ? offer.description_ar : (offer.description_en || offer.description_ar);
               const badge = dir === "rtl" ? offer.badge_ar : (offer.badge_en || offer.badge_ar);
-              return <Link key={offer.id} href={offer.link_url || "/shop"} className="group relative isolate flex min-h-52 overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-rose-50 shadow-card transition hover:-translate-y-1 hover:shadow-lg">
-                {offer.image_url && <img src={offer.image_url} alt="" className="absolute inset-y-0 end-0 h-full w-2/5 object-cover opacity-90 transition duration-500 group-hover:scale-105" />}
-                <div className={`relative z-10 flex w-full flex-col items-start justify-center gap-3 p-6 ${offer.image_url ? "max-w-[68%]" : ""}`}>
+              return <Link key={offer.id} href={offer.link_url || "/shop"} className="group relative isolate flex flex-col overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-lg">
+                {offer.image_url && <div className="flex min-h-52 max-h-[420px] w-full items-center justify-center overflow-hidden bg-slate-50 p-3 sm:min-h-64"><img src={offer.image_url} alt="" className="max-h-[390px] w-full object-contain transition duration-300" /></div>}
+                <div className="relative z-10 flex w-full flex-col items-start justify-center gap-3 bg-gradient-to-br from-amber-50 via-white to-rose-50 p-6">
                   {badge && <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-white shadow-sm"><Tag className="h-3 w-3" />{badge}</span>}
                   <h3 className="font-display text-xl font-extrabold leading-snug text-teal-950 sm:text-2xl">{title}</h3>
                   {description && <p className="max-w-md text-sm leading-6 text-ink-600">{description}</p>}
