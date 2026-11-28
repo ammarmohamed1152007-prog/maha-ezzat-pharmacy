@@ -1,6 +1,6 @@
 export type Locale = "ar" | "en";
 export type PurchaseUnit = "box" | "strip";
-export type DosageForm = "cream" | "tablet" | "suppository" | "effervescent";
+export type DosageForm = "tablet" | "capsule" | "suppository" | "effervescent" | "syrup" | "suspension" | "drops" | "eye_drops" | "ear_drops" | "nasal_drops" | "spray" | "inhaler" | "injection" | "ampoule" | "vial" | "cream" | "ointment" | "gel" | "lotion" | "shampoo" | "conditioner" | "soap" | "cleanser" | "sunscreen" | "powder" | "sachet" | "granules" | "solution" | "mouthwash" | "toothpaste" | "deodorant" | "perfume" | "body_splash" | "patch" | "enema" | "medical_device" | "bandage" | "other";
 
 export interface Category {
   id: string;
