@@ -8,7 +8,7 @@ import {
   LayoutDashboard,
   Package,
   PlusCircle,
-  Tags,
+  Tags,\n  BadgePercent,
   ClipboardList,
   Settings,
   LogOut,
@@ -29,7 +29,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     { href: "/admin/dashboard", label: t("admin.dashboard"), Icon: LayoutDashboard },
     { href: "/admin/products", label: t("admin.products"), Icon: Package },
     { href: "/admin/products/new", label: t("admin.addProduct"), Icon: PlusCircle },
-    { href: "/admin/categories", label: t("admin.categories"), Icon: Tags },
+    { href: "/admin/categories", label: t("admin.categories"), Icon: Tags },\n    { href: "/admin/offers", label: t("admin.offers"), Icon: BadgePercent },
     { href: "/admin/orders", label: t("admin.orders"), Icon: ClipboardList },
     { href: "/admin/settings", label: t("admin.settings"), Icon: Settings },
   ];
