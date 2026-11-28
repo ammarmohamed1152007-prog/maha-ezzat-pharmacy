@@ -15,7 +15,8 @@ export default function HomePage() {
   const { t, field, dir } = useI18n();
   const settings = useSettings();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);\n  const [offers, setOffers] = useState<Offer[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -26,6 +27,8 @@ export default function HomePage() {
     fetchCategories()
       .then(setCategories)
       .catch(() => {});
+
+    fetchActiveOffers().then(setOffers).catch(() => {});
 
     fetchVisibleProducts()
       .then((prods) => setProducts(prods.slice(0, 8)))
