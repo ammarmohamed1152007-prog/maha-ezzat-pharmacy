@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShoppingBag, MessageCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -15,7 +14,6 @@ import EmptyState from "@/components/EmptyState";
 interface FormState {
   name: string;
   phone: string;
-  address: string;
   notes: string;
 }
 
@@ -23,9 +21,8 @@ export default function CheckoutPage() {
   const { t, field, locale } = useI18n();
   const { items, subtotal, clearCart } = useCart();
   const settings = useSettings();
-  const router = useRouter();
 
-  const [form, setForm] = useState<FormState>({ name: "", phone: "", address: "", notes: "" });
+  const [form, setForm] = useState<FormState>({ name: "", phone: "", notes: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [step, setStep] = useState<"form" | "summary">("form");
   const [sending, setSending] = useState(false);
@@ -54,7 +51,6 @@ export default function CheckoutPage() {
     if (!form.name.trim()) e.name = t("checkout.requiredField");
     if (!form.phone.trim()) e.phone = t("checkout.requiredField");
     else if (!/^[\d+\s-]{7,20}$/.test(form.phone.trim())) e.phone = t("checkout.phoneInvalid");
-    if (!form.address.trim()) e.address = t("checkout.requiredField");
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -70,7 +66,7 @@ export default function CheckoutPage() {
       const { data: orderId, error } = await supabase.rpc("place_order", {
         p_customer_name: form.name.trim(),
         p_customer_phone: form.phone.trim(),
-        p_customer_address: form.address.trim(),
+        p_customer_address: null,
         p_notes: form.notes.trim() || null,
         p_locale: locale,
         p_items: items.map((item) => ({
@@ -95,7 +91,6 @@ export default function CheckoutPage() {
       pharmacyName: field(settings, "pharmacy_name"),
       customerName: form.name.trim(),
       customerPhone: form.phone.trim(),
-      customerAddress: form.address.trim(),
       notes: form.notes,
       items,
       total: subtotal,
@@ -145,19 +140,6 @@ export default function CheckoutPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-semibold text-ink-700">{t("checkout.address")}</label>
-            <textarea
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-              rows={3}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none focus:border-teal-700 ${
-                errors.address ? "border-maroon-600" : "border-teal-100"
-              }`}
-            />
-            {errors.address && <p className="mt-1 text-xs text-maroon-700">{errors.address}</p>}
-          </div>
-
-          <div>
             <label className="mb-1 block text-sm font-semibold text-ink-700">{t("checkout.notes")}</label>
             <textarea
               value={form.notes}
@@ -202,7 +184,6 @@ export default function CheckoutPage() {
           <div className="rounded-lg bg-teal-50/60 p-3.5 text-sm text-ink-700">
             <p><strong>{t("checkout.fullName")}:</strong> {form.name}</p>
             <p><strong>{t("checkout.phone")}:</strong> {form.phone}</p>
-            <p><strong>{t("checkout.address")}:</strong> {form.address}</p>
             {form.notes && <p><strong>{t("checkout.notes")}:</strong> {form.notes}</p>}
           </div>
 
