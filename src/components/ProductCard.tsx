@@ -56,7 +56,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="mt-auto flex items-center justify-between pt-2">
           <span className="font-display text-base font-extrabold text-teal-900">
             {t("product.fullBox")}: {product.price} <span className="text-xs font-semibold">{t("common.egp")}</span>
-            {product.can_sell_by_strip && <span className="block text-xs font-semibold text-ink-500">{t("product.strip")}: {product.strip_price ?? "—"} {t("common.egp")}</span>}
+            {product.can_sell_by_strip && product.strip_price !== null && <span className="block text-xs font-semibold text-ink-500">{t("product.strip")}: {product.strip_price ?? "—"} {t("common.egp")}</span>}
           </span>
         </div>
 
@@ -84,7 +84,7 @@ export default function ProductCard({ product }: { product: Product }) {
         ) : (
           <button
             onClick={() =>
-              product.can_sell_by_strip ? setChoosingUnit(true) : addItem(product, 1, "box")
+              product.can_sell_by_strip && product.strip_price !== null ? setChoosingUnit(true) : addItem(product, 1, "box")
             }
             disabled={!product.is_available}
             className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-teal-900 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-300"
