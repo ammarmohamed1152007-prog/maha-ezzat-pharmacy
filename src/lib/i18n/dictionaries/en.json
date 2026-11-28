@@ -22,10 +22,10 @@
     "whyUs": "Why order from us",
     "why1Title": "Real pharmacist confirmation",
     "why1Body": "Every order is reviewed by our pharmacy team before it's finalized.",
-    "why2Title": "Fast local delivery",
-    "why2Body": "We deliver across Kafr El Dawar and surrounding areas.",
-    "why3Title": "Pay on delivery",
-    "why3Body": "No online payment needed — pay when your order arrives."
+    "why2Title": "Pharmacy pickup",
+    "why2Body": "Confirm your order on WhatsApp and collect it from the pharmacy.",
+    "why3Title": "Direct WhatsApp confirmation",
+    "why3Body": "We contact you to review products and prices before preparing your order."
   },
   "product": {
     "addToCart": "Add to Cart",
@@ -77,7 +77,7 @@
     "subtotal": "Subtotal",
     "total": "Total",
     "items": "items",
-    "proceedToCheckout": "Proceed to Checkout",
+    "proceedToCheckout": "Continue to order",
     "each": "each"
   },
   "checkout": {
