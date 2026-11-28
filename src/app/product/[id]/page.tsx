@@ -100,8 +100,8 @@ export default function ProductDetailPage() {
           </h1>
           <div className="mt-3 space-y-1 font-display text-xl font-extrabold text-teal-900">
             <p>{t("product.fullBox")}: {product.price} <span className="text-sm font-semibold">{t("common.egp")}</span></p>
-            {product.can_sell_by_strip && <p className="text-base">{t("product.strip")}: {product.strip_price ?? "—"} <span className="text-sm font-semibold">{t("common.egp")}</span></p>}
-            <p className="font-sans text-xs font-semibold text-ink-500">{t(`product.form_${product.dosage_form || "tablet"}`)}{product.can_sell_by_strip ? ` · ${product.strips_per_box} ${t("product.stripsPerBox")}` : ""}</p>
+            {product.can_sell_by_strip && product.strip_price !== null && <p className="text-base">{t("product.strip")}: {product.strip_price ?? "—"} <span className="text-sm font-semibold">{t("common.egp")}</span></p>}
+            <p className="font-sans text-xs font-semibold text-ink-500">{t(`product.form_${product.dosage_form || "tablet"}`)}{product.can_sell_by_strip && product.strip_price !== null ? ` · ${product.strips_per_box} ${t("product.stripsPerBox")}` : ""}</p>
           </div>
 
           {(product.description_ar || product.description_en) && (
@@ -125,7 +125,7 @@ export default function ProductDetailPage() {
             )}
           </dl>
 
-          {product.can_sell_by_strip && (
+          {product.can_sell_by_strip && product.strip_price !== null && (
             <div className="mt-6">
               <span className="mb-2 block text-sm font-bold text-ink-900">
                 {t("product.purchaseType")}
@@ -150,7 +150,7 @@ export default function ProductDetailPage() {
               </div>
             </div>
           )}
-          {!product.can_sell_by_strip && (
+          {(!product.can_sell_by_strip || product.strip_price === null) && (
             <p className="mt-6 text-sm font-semibold text-ink-500">
               {t("product.purchaseType")}: {t("product.fullBox")}
             </p>
@@ -178,7 +178,7 @@ export default function ProductDetailPage() {
           </div>
 
           <button
-            onClick={() => addItem(product, qty, product.can_sell_by_strip ? unit : "box")}
+            onClick={() => addItem(product, qty, product.can_sell_by_strip && product.strip_price !== null ? unit : "box")}
             disabled={!product.is_available}
             className="mt-6 w-full rounded-full bg-teal-900 py-3 text-sm font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-300 sm:w-auto sm:px-10"
           >
