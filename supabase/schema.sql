@@ -23,7 +23,7 @@ create table if not exists public.products (
   price numeric(10,2) not null check (price >= 0),
   strip_price numeric(10,2) check (strip_price is null or strip_price >= 0),
   strips_per_box integer not null default 1 check (strips_per_box >= 1),
-  dosage_form text not null default 'tablet' check (dosage_form in ('cream','tablet','suppository','effervescent')),
+  dosage_form text not null default 'tablet' check (dosage_form in ('tablet','capsule','suppository','effervescent','syrup','suspension','drops','eye_drops','ear_drops','nasal_drops','spray','inhaler','injection','ampoule','vial','cream','ointment','gel','lotion','shampoo','conditioner','soap','cleanser','sunscreen','powder','sachet','granules','solution','mouthwash','toothpaste','deodorant','perfume','body_splash','patch','enema','medical_device','bandage','other')),
   category_id uuid references public.categories(id) on delete set null,
   image_url text,
   manufacturer text,
