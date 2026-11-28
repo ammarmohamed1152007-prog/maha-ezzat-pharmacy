@@ -60,7 +60,7 @@ export default function AdminOffersPage() {
 
   const uploadOfferImage = async (file?: File) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) { toast.error(t("admin.fileTypeInvalid")); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { toast.error(t("admin.fileTypeInvalid")); return; }
     if (file.size > 8 * 1024 * 1024) { toast.error(t("admin.offerImageTooLarge")); return; }
     setUploadingImage(true);
     try {
@@ -149,7 +149,7 @@ export default function AdminOffersPage() {
     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-teal-800 shadow-sm"><ImageIcon className="h-6 w-6" /></span>
     <span className="text-sm font-bold text-teal-950">{uploadingImage ? t("admin.offerImageUploading") : t("admin.offerImageChoose")}</span>
     <span className="text-xs text-ink-500">{t("admin.offerImageHint")}</span>
-    <input type="file" accept="image/*" className="sr-only" disabled={uploadingImage} onChange={(e) => { void uploadOfferImage(e.target.files?.[0]); e.currentTarget.value = ""; }} />
+    <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" className="sr-only" disabled={uploadingImage} onChange={(e) => { void uploadOfferImage(e.target.files?.[0]); e.currentTarget.value = ""; }} />
   </label>
   {form.image_url && <button type="button" onClick={() => update("image_url", "")} className="mt-2 text-xs font-bold text-maroon-700 hover:underline">{t("admin.offerImageRemove")}</button>}
 </div>
