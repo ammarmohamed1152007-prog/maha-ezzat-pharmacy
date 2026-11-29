@@ -159,7 +159,7 @@ export default function AdminOffersPage() {
           <label><span className={labelClass}>{t("admin.offerSort")}</span><input type="number" min="0" className={inputClass} value={form.sort_order} onChange={(e) => update("sort_order", Number(e.target.value))} /></label>
           <label className="flex items-center gap-3 self-end rounded-xl border border-teal-100 bg-teal-50/60 px-4 py-3"><input type="checkbox" className="h-4 w-4 accent-teal-800" checked={form.is_active} onChange={(e) => update("is_active", e.target.checked)} /><span className="text-sm font-bold text-teal-950">{t("admin.offerActive")}</span></label>
         </div>
-        {form.image_url && <div className="mx-5 mb-4 flex h-[min(70vh,520px)] min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-teal-100 bg-slate-50 p-4"><img src={form.image_url} alt="" className="h-auto w-auto max-h-full max-w-full object-contain" /></div>}
+        {form.image_url && <div className="mx-5 mb-4 flex h-[min(70vh,520px)] min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-teal-100 bg-slate-50 p-4"><img src={form.image_url} alt="" className="h-full w-full object-contain" /></div>}
         <div className="flex justify-end border-t border-teal-100 bg-ink-100/30 px-5 py-4"><button disabled={saving} type="submit" className="flex items-center gap-2 rounded-full bg-teal-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50"><Save className="h-4 w-4" />{saving ? t("common.loading") : t("admin.offerSave")}</button></div>
       </form>
 
@@ -168,7 +168,7 @@ export default function AdminOffersPage() {
         <div className="rounded-3xl border border-dashed border-teal-200 bg-white px-6 py-12 text-center"><BadgePercent className="mx-auto mb-3 h-10 w-10 text-teal-300" /><p className="text-sm font-semibold text-ink-500">{t("admin.offerEmpty")}</p></div>
       ) : <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {offers.map((offer) => <article key={offer.id} className="overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-card">
-          <div className="relative flex h-56 items-center justify-center overflow-hidden bg-slate-50 p-4">{offer.image_url ? <img src={offer.image_url} alt="" className="h-auto w-auto max-h-full max-w-full object-contain" /> : <div className="flex h-full items-center justify-center text-amber-500"><BadgePercent className="h-10 w-10" /></div>}
+          <div className="relative flex h-56 items-center justify-center overflow-hidden bg-slate-50 p-4">{offer.image_url ? <img src={offer.image_url} alt="" className="h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center text-amber-500"><BadgePercent className="h-10 w-10" /></div>}
             <span className={`absolute top-3 rounded-full px-3 py-1 text-xs font-extrabold ${dir === "rtl" ? "right-3" : "left-3"} ${offer.is_active ? "bg-emerald-100 text-emerald-800" : "bg-ink-100 text-ink-600"}`}>{offer.is_active ? t("admin.visible") : t("admin.hidden")}</span>
           </div>
           <div className="p-4"><h3 className="font-bold text-ink-900">{offer.title_ar}</h3>{offer.title_en && <p dir="ltr" className="mt-1 text-xs text-ink-500">{offer.title_en}</p>}
