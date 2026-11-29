@@ -352,7 +352,56 @@ on conflict (id) do update set file_size_limit = 8388608, allowed_mime_types = a
 
 create policy "customers upload own prescription"
 on storage.objects for insert
-with check (bucket_id = 'prescriptions' and auth.uid() is not null);
+with check (bucket_id = 'prescriptions' and auth.uid() is not null and name ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)
+
+create policy "customers read own prescription"
+on storage.objects for select
+using (bucket_id = 'prescriptions' and owner = auth.uid());
+
+create policy "admin read all prescriptions"
+on storage.objects for select
+using (bucket_id = 'prescriptions' and public.is_admin());
+
+-- NOTE: Anonymous Sign-Ins must be enabled in Supabase Dashboard ->
+-- Authentication -> Sign In / Providers for prescription uploads to
+-- work (customers never see a login — it's a silent, invisible
+-- session created only to scope their uploaded file privately).
+
+-- ============================================================
+-- SEED: starter categories (edit/add more from the Admin Dashboard)
+-- ============================================================
+insert into public.categories (name_ar,name_en,sort_order)
+select v.name_ar,v.name_en,v.sort_order from (values
+  ('أدوية','Medicines',1),
+  ('فيتامينات ومكملات غذائية','Vitamins & Supplements',2),
+  ('العناية بالبشرة','Skincare',3),
+  ('العناية بالشعر','Hair Care',4),
+  ('مستلزمات الأطفال','Baby Care',5),
+  ('العناية الشخصية','Personal Care',6),
+  ('مستلزمات طبية','Medical Supplies',7),
+  ('العناية بالأسنان','Dental Care',8),
+  ('مسكنات الألم','Pain Relief',9),
+  ('نزلات البرد والإنفلونزا','Cold & Flu',10),
+  ('العناية بالمرأة','Women''s Care',11),
+  ('أخرى','Other',12),
+  ('مستحضرات التجميل والمكياج','Cosmetics & Makeup',13),
+  ('الشامبو والبلسم','Shampoo & Conditioner',14),
+  ('العطور والسبلاش','Perfumes & Body Splash',15),
+  ('مزيلات العرق','Deodorants',16),
+  ('العناية بالجسم والاستحمام','Body Care & Bath',17),
+  ('واقي الشمس','Sun Protection',18),
+  ('الحلاقة والعناية بالرجال','Shaving & Men''s Care',19),
+  ('الأمومة والرضاعة','Maternity & Breastfeeding',20),
+  ('الإسعافات الأولية والجروح','First Aid & Wound Care',21),
+  ('الأجهزة والمستلزمات الطبية','Medical Devices & Equipment',22),
+  ('العناية بالعين والعدسات','Eye Care & Contact Lenses',23),
+  ('العناية بالقدم','Foot Care',24),
+  ('النظافة النسائية','Feminine Hygiene',25),
+  ('مستلزمات كبار السن','Elderly Care',26)
+) as v(name_ar,name_en,sort_order)
+where not exists (select 1 from public.categories c where c.name_ar=v.name_ar);
+
+);
 
 create policy "customers read own prescription"
 on storage.objects for select
