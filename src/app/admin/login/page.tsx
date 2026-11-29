@@ -40,7 +40,7 @@ function LoginForm() {
       setError(t("admin.loginError"));
       return;
     }
-    router.push(params.get("redirectedFrom") || "/admin/dashboard");
+    const requested = params.get("redirectedFrom");\n    const safeRedirect = requested && requested.startsWith("/admin/") && !requested.startsWith("//") ? requested : "/admin/dashboard";\n    router.push(safeRedirect);
     router.refresh();
   };
 
