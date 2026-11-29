@@ -93,7 +93,7 @@ export default function HomePage() {
               const description = dir === "rtl" ? offer.description_ar : (offer.description_en || offer.description_ar);
               const badge = dir === "rtl" ? offer.badge_ar : (offer.badge_en || offer.badge_ar);
               return <Link key={offer.id} href={offer.link_url || "/shop"} className="group relative isolate flex flex-col overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-lg">
-                {offer.image_url && <div className="flex h-[min(70vh,520px)] min-h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-4"><img src={offer.image_url} alt="" className="h-auto w-auto max-h-full max-w-full object-contain transition duration-300" /></div>}
+                {offer.image_url && <div className="flex h-[min(70vh,520px)] min-h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-4"><img src={offer.image_url} alt="" className="h-full w-full object-contain transition duration-300" /></div>}
                 <div className="relative z-10 flex w-full flex-col items-start justify-center gap-3 bg-gradient-to-br from-amber-50 via-white to-rose-50 p-6">
                   {badge && <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-white shadow-sm"><Tag className="h-3 w-3" />{badge}</span>}
                   <h3 className="font-display text-xl font-extrabold leading-snug text-teal-950 sm:text-2xl">{title}</h3>
