@@ -321,9 +321,9 @@ create policy "admin update settings" on public.settings
 -- ============================================================
 -- STORAGE: bucket for product images
 -- ============================================================
-insert into storage.buckets (id, name, public)
-values ('product-images', 'product-images', true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 8388608, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set file_size_limit = 8388608, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 create policy "public read product images"
 on storage.objects for select
@@ -346,9 +346,9 @@ using (bucket_id = 'product-images' and public.is_admin());
 -- Not public — the only access path is a short-lived signed URL
 -- generated at upload time and sent to the pharmacy via WhatsApp.
 -- ============================================================
-insert into storage.buckets (id, name, public)
-values ('prescriptions', 'prescriptions', false)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('prescriptions', 'prescriptions', false, 8388608, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set file_size_limit = 8388608, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
 create policy "customers upload own prescription"
 on storage.objects for insert
