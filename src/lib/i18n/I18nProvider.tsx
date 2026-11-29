@@ -15,7 +15,7 @@ import type { Locale } from "@/lib/types";
 const dictionaries = { en, ar } as const;
 type Dictionary = typeof en;
 
-const STORAGE_KEY = "mep_locale";
+const STORAGE_KEY = "mep_locale_v2";
 
 interface I18nContextValue {
   locale: Locale;
