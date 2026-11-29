@@ -35,8 +35,8 @@ function detectInitialLocale(): Locale {
   if (typeof window === "undefined") return "ar";
   const stored = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
   if (stored === "ar" || stored === "en") return stored;
-  const nav = window.navigator.language || "ar";
-  return nav.toLowerCase().startsWith("ar") ? "ar" : "en";
+  // Arabic is the pharmacy storefront default, regardless of browser language.
+  return "ar";
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
