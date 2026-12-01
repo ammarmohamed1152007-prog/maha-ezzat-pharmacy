@@ -254,3 +254,14 @@ run the migrations below (migration 002 is safe to re-run):
   customer still gets the WhatsApp link and the page shows a save warning.
 - This build intentionally has no online payment integration, per the
   brief — WhatsApp + manual confirmation is the entire checkout flow.
+
+## PharmaFly Desktop local inventory sync (prepared, not enabled)
+
+A local CSV bridge and secure server ingestion endpoint have been added. The official public documentation currently describes API access for Cloud Pro reports, not for the Classic desktop edition. Therefore this connector is **not activated** until PharmaFly support confirms a supported automatic CSV export (or other official integration) and supplies its file format.
+
+- Admin status page: `/admin/integrations/pharmafly`
+- Local bridge and setup guide: `integrations/pharmafly-local/README.md`
+- API endpoint: `/api/integrations/pharmafly/sync` (returns 503 until the server-only sync token and Supabase service-role key are configured)
+- Database migration: `supabase/migration_005_pharmafly_local_sync.sql` and `migration_006_pharmafly_sync_admin_read.sql`
+
+The bridge is read-only toward PharmaFly. It updates site product name, price, barcode, inventory quantity and availability using the stable PharmaFly item ID. It does not create sales or deduct stock inside PharmaFly. Confirm CSV format with PharmaFly before enabling.
