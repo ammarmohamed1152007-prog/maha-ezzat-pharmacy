@@ -450,3 +450,37 @@ select v.name_ar,v.name_en,v.sort_order from (values
 ) as v(name_ar,name_en,sort_order)
 where not exists (select 1 from public.categories c where c.name_ar=v.name_ar);
 
+
+-- 7. PHARMAFLY LOCAL CSV SYNC (optional integration groundwork) --------
+alter table public.products
+  add column if not exists barcode text,
+  add column if not exists pharmafly_external_id text,
+  add column if not exists stock_quantity integer not null default 0 check (stock_quantity >= 0),
+  add column if not exists inventory_source text,
+  add column if not exists inventory_synced_at timestamptz;
+
+create unique index if not exists products_pharmafly_external_id_unique
+  on public.products(pharmafly_external_id)
+  where pharmafly_external_id is not null;
+create index if not exists products_barcode_idx
+  on public.products(barcode)
+  where barcode is not null;
+
+create table if not exists public.pharmafly_sync_runs (
+  id uuid primary key default gen_random_uuid(),
+  source text not null default 'local_csv_agent',
+  status text not null check (status in ('success','partial','failed')),
+  received_count integer not null default 0,
+  created_count integer not null default 0,
+  updated_count integer not null default 0,
+  error_count integer not null default 0,
+  message text,
+  created_at timestamptz not null default now()
+);
+alter table public.pharmafly_sync_runs enable row level security;
+revoke all on public.pharmafly_sync_runs from anon, public;
+revoke all on public.pharmafly_sync_runs from authenticated;
+grant select on public.pharmafly_sync_runs to authenticated;
+drop policy if exists "admin read pharmafly sync runs" on public.pharmafly_sync_runs;
+create policy "admin read pharmafly sync runs" on public.pharmafly_sync_runs
+  for select to authenticated using (public.is_admin());
