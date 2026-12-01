@@ -260,7 +260,8 @@
     "offerDeleted": "Offer deleted.",
     "offerConfirmDelete": "Are you sure you want to delete this offer?",
     "offerPreview": "Offer preview",
-    "offerLinkHint": "Use /shop for the store or paste a product page link."
+    "offerLinkHint": "Use /shop for the store or paste a product page link.",
+    "pharmaflySync": "PharmaFly Sync"
   },
   "prescription": {
     "navLabel": "Upload Prescription",
