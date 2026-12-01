@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  Link2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { createClient } from "@/lib/supabase/client";
@@ -33,6 +34,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     { href: "/admin/categories", label: t("admin.categories"), Icon: Tags },
     { href: "/admin/offers", label: t("admin.offers"), Icon: BadgePercent },
     { href: "/admin/orders", label: t("admin.orders"), Icon: ClipboardList },
+    { href: "/admin/integrations/pharmafly", label: t("admin.pharmaflySync"), Icon: Link2 },
     { href: "/admin/settings", label: t("admin.settings"), Icon: Settings },
   ];
 
