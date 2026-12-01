@@ -260,7 +260,8 @@
     "offerDeleted": "تم حذف العرض.",
     "offerConfirmDelete": "هل تريد حذف هذا العرض؟",
     "offerPreview": "معاينة العرض",
-    "offerLinkHint": "استخدم /shop لرابط المتجر أو ضع رابط صفحة المنتج."
+    "offerLinkHint": "استخدم /shop لرابط المتجر أو ضع رابط صفحة المنتج.",
+    "pharmaflySync": "مزامنة فارما فلاي"
   },
   "prescription": {
     "navLabel": "رفع الروشتة",
